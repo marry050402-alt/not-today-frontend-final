@@ -40,7 +40,54 @@ button {
   color: #111111;
 }
 
+/* 배경 장식 */
+
+.complete-decoration {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.complete-decoration.heart {
+  top: 125px;
+  left: 38px;
+  color: #d8f0db;
+  font-family: Arial, sans-serif;
+  font-size: 73px;
+  font-weight: 300;
+  line-height: 1;
+  transform: rotate(-13deg);
+}
+
+.complete-decoration.drop {
+  top: 167px;
+  right: 33px;
+  width: 49px;
+  height: 63px;
+  fill: none;
+  stroke: #d9f0e6;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(9deg);
+}
+
+.complete-decoration.heartbeat {
+  right: -7px;
+  bottom: 200px;
+  width: 128px;
+  height: 59px;
+  fill: none;
+  stroke: #dcefd4;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .complete-content {
+  position: relative;
+  z-index: 2;
   display: flex;
   width: 100%;
   margin-bottom: 85px;
@@ -64,9 +111,9 @@ button {
 .complete-icon::before,
 .complete-icon::after {
   position: absolute;
-  content: "";
   border-radius: 50%;
   background: rgba(117, 174, 124, 0.2);
+  content: "";
 }
 
 .complete-icon::before {
@@ -89,6 +136,7 @@ button {
   height: 66px;
   align-items: center;
   justify-content: center;
+  padding-bottom: 3px;
   border-radius: 50%;
   background: #316b58;
   color: #ffffff;
@@ -117,6 +165,7 @@ button {
 
 .complete-home-button {
   position: absolute;
+  z-index: 2;
   right: 25px;
   bottom: 47px;
   left: 25px;

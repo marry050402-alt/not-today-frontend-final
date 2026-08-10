@@ -6,6 +6,25 @@ function CompletePage() {
 
   return (
     <main className="complete-page">
+      {/* 배경 장식 */}
+      <span className="complete-decoration heart">♡</span>
+
+      <svg
+        className="complete-decoration drop"
+        viewBox="0 0 60 76"
+        aria-hidden="true"
+      >
+        <path d="M30 4C30 4 7 32 7 48C7 61 17 71 30 71C43 71 53 61 53 48C53 32 30 4 30 4Z" />
+      </svg>
+
+      <svg
+        className="complete-decoration heartbeat"
+        viewBox="0 0 120 55"
+        aria-hidden="true"
+      >
+        <path d="M2 30H31L41 13L54 45L66 23L75 30H118" />
+      </svg>
+
       <section className="complete-content">
         <div className="complete-icon" aria-hidden="true">
           <span>✓</span>
