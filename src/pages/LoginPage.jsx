@@ -1,70 +1,95 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import "./LoginPage.css";
 
 function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
 
-  const handleLogin = (event) => {
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
+
+  const isValid =
+    form.email.trim() !== "" && form.password.trim() !== "";
+
+  function updateForm(key, value) {
+    setForm((current) => ({
+      ...current,
+      [key]: value,
+    }));
+  }
+
+  function handleSubmit(event) {
     event.preventDefault();
 
-    // 로그인 백엔드 API가 나오기 전까지 임시로 질문 화면으로 이동
-    navigate("/question");
-  };
+    if (!isValid) return;
+
+    // 로그인 API가 연결되기 전 임시 사용자 ID
+    localStorage.setItem("userId", "1");
+
+    navigate("/questions");
+  }
 
   return (
-    <main className="page">
-      <section>
-        <p className="label">NOT TODAY</p>
-        <h1>로그인</h1>
-        <p className="description">
-          기존 사용자라면 로그인해 주세요.
-        </p>
+    <main className="login-page">
+      <section className="login-container">
+        <button
+          className="login-close-button"
+          type="button"
+          onClick={() => navigate("/")}
+          aria-label="로그인 화면 닫기"
+        >
+          ×
+        </button>
 
-        <form className="login-form" onSubmit={handleLogin}>
-          <label htmlFor="email">이메일</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="이메일을 입력해 주세요"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
+        <header className="login-header">
+          <h1>Not Today</h1>
+          <p>회원 서비스 이용을 위해 로그인해주세요.</p>
+        </header>
 
-          <label htmlFor="password">비밀번호</label>
-          <input
-            id="password"
-            type="password"
-            placeholder="비밀번호를 입력해 주세요"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
+        <form className="login-form" onSubmit={handleSubmit}>
+          <label className="login-field">
+            <span>이메일</span>
 
-          <button className="start-button" type="submit">
-            로그인
+            <input
+              type="email"
+              placeholder="이메일을 입력해주세요."
+              value={form.email}
+              onChange={(event) =>
+                updateForm("email", event.target.value)
+              }
+              autoComplete="email"
+            />
+          </label>
+
+          <label className="login-field">
+            <span>비밀번호</span>
+
+            <input
+              type="password"
+              placeholder="비밀번호를 입력해주세요."
+              value={form.password}
+              onChange={(event) =>
+                updateForm("password", event.target.value)
+              }
+              autoComplete="current-password"
+            />
+          </label>
+
+          <button
+            className="login-submit-button"
+            type="submit"
+            disabled={!isValid}
+          >
+            로그인하기
           </button>
         </form>
-      </section>
 
-      <section className="skip-area">
-        <button
-          className="skip-button"
-          type="button"
-          onClick={() => navigate("/question")}
-        >
-          로그인 건너뛰기
-        </button>
-
-        <button
-          className="main-button"
-          type="button"
-          onClick={() => navigate("/main")}
-        >
-          질문 없이 메인으로 이동
-        </button>
+        <p className="login-signup-guide">
+          계정이 없으신가요?
+          <Link to="/signup">회원가입</Link>
+        </p>
       </section>
     </main>
   );

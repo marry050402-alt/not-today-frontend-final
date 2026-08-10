@@ -1,0 +1,452 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #292929;
+  font-family:
+    "Pretendard",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+.main-page {
+  position: relative;
+  width: 100%;
+  max-width: 402px;
+  min-height: 874px;
+  margin: 0 auto;
+  padding: 45px 25px 135px;
+  overflow: hidden;
+  background: #f9fff6;
+  color: #111111;
+}
+
+.main-top {
+  position: relative;
+  z-index: 2;
+  min-height: 205px;
+}
+
+.main-logo {
+  margin: 0 0 40px;
+  color: #326b58;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.energy-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #5c625f;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.energy-leaf {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  color: #326b58;
+  font-size: 21px;
+  transform: rotate(-25deg);
+}
+
+.energy-question {
+  margin: 12px 0 0 8px;
+  color: #326b58;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.8px;
+}
+
+.energy-percent {
+  display: flex;
+  margin: 5px 0 0 8px;
+  align-items: flex-end;
+  color: #326b58;
+  line-height: 1;
+}
+
+.energy-percent strong {
+  font-size: 61px;
+  font-weight: 700;
+  letter-spacing: -2px;
+}
+
+.energy-percent span {
+  margin: 0 0 5px 5px;
+  font-size: 31px;
+  font-weight: 600;
+}
+
+.energy-character {
+  position: absolute;
+  z-index: 2;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.energy-character.before {
+  top: 47px;
+  right: -3px;
+  width: 157px;
+  height: 159px;
+}
+
+.energy-character.diagnosed {
+  top: 33px;
+  right: -4px;
+  width: 179px;
+  height: 179px;
+}
+
+/* 배경 장식 */
+
+.main-background-circle {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.main-circle-one {
+  top: 55px;
+  right: -39px;
+  width: 200px;
+  height: 200px;
+  background: rgba(211, 255, 199, 0.75);
+}
+
+.main-circle-two {
+  top: 213px;
+  left: -56px;
+  width: 151px;
+  height: 151px;
+  background: rgba(183, 255, 242, 0.65);
+}
+
+.main-background-line {
+  position: absolute;
+  right: -13px;
+  bottom: 140px;
+  width: 74px;
+  height: 210px;
+  border: 21px solid rgba(208, 255, 149, 0.58);
+  border-radius: 8px;
+  transform: rotate(12deg);
+}
+
+/* 캐릭터 말풍선 */
+
+.energy-message {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: 100%;
+  min-height: 65px;
+  margin-top: -1px;
+  padding: 13px 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d4e2dd;
+  border-radius: 15px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.energy-message::before {
+  position: absolute;
+  top: -20px;
+  left: 135px;
+  width: 40px;
+  height: 29px;
+  border-top: 1px solid #d4e2dd;
+  border-left: 1px solid #d4e2dd;
+  background: #ffffff;
+  content: "";
+  transform: skew(-25deg) rotate(18deg);
+}
+
+.energy-message p {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  color: #326b58;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.25px;
+}
+
+.message-quote {
+  position: absolute;
+  top: 13px;
+  color: #a6d9ae;
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.message-quote.left {
+  left: 27px;
+}
+
+.message-quote.right {
+  right: 27px;
+}
+
+/* 추천 카드 */
+
+.recommend-card {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  margin-top: 17px;
+  padding: 17px 17px 15px;
+  border: 1px solid #d7e2de;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(35, 72, 60, 0.1);
+}
+
+.recommend-section + .recommend-section {
+  margin-top: 23px;
+}
+
+.recommend-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.recommend-title div {
+  display: flex;
+  flex-direction: column;
+}
+
+.recommend-title strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.recommend-title small {
+  margin-top: 5px;
+  color: #686e6b;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.today-title strong {
+  color: #326b58;
+}
+
+.not-today-title strong {
+  color: #d57d8c;
+}
+
+.recommend-status {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.recommend-status.check {
+  background: #32715e;
+}
+
+.recommend-status.cross {
+  background: #d77d8f;
+}
+
+.recommend-empty {
+  display: flex;
+  width: 100%;
+  height: 51px;
+  margin-top: 10px;
+  padding: 0 12px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.today-empty {
+  background: #e1f6ef;
+  color: #71867f;
+}
+
+.not-today-empty {
+  background: #fdebf0;
+  color: #8c7d81;
+}
+
+.recommend-list {
+  margin: 10px 0 0;
+  padding: 11px 17px 10px 34px;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.recommend-list li {
+  padding-left: 2px;
+}
+
+.today-list {
+  background: #e1f6ef;
+  color: #173e33;
+}
+
+.today-list li::marker {
+  color: #32715e;
+}
+
+.not-today-list {
+  background: #fdebf0;
+  color: #3f282d;
+}
+
+.not-today-list li::marker {
+  color: #d77d8f;
+}
+
+.recommend-more {
+  width: 100%;
+  margin-top: 15px;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid #dbe7e2;
+  background: transparent;
+  color: #326b58;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+/* 진단 전 시작 버튼 */
+
+.diagnosis-start-button {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 50px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 15px;
+  background: #326b58;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.diagnosis-start-button:hover {
+  background: #285747;
+}
+
+.diagnosis-start-button:active {
+  transform: scale(0.985);
+}
+
+/* 하단 메뉴 */
+
+.bottom-navigation {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: 107px;
+  padding: 21px 17px 13px;
+  align-items: flex-start;
+  justify-content: space-between;
+  border: 1px solid #e0e9e5;
+  border-radius: 26px 26px 0 0;
+  background: #ffffff;
+  box-shadow: 0 -2px 8px rgba(50, 83, 71, 0.05);
+}
+
+.nav-item {
+  display: flex;
+  width: 57px;
+  padding: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: #b6ccc4;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.nav-icon {
+  display: flex;
+  width: 27px;
+  height: 27px;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.nav-item.active {
+  color: #326b58;
+  font-weight: 600;
+}
+
+@media (max-height: 873px) {
+  .main-page {
+    min-height: 874px;
+  }
+}
+
+@media (max-width: 401px) {
+  .main-page {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .energy-character.before {
+    right: -7px;
+  }
+
+  .energy-character.diagnosed {
+    right: -10px;
+  }
+}

@@ -1,0 +1,262 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #292929;
+  font-family:
+    "Pretendard",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+.question-page {
+  position: relative;
+  width: 100%;
+  max-width: 402px;
+  min-height: 874px;
+  margin: 0 auto;
+  padding: 75px 25px 150px;
+  overflow: hidden;
+  background: #f9fff6;
+  color: #111111;
+}
+
+/* 진행 표시 */
+
+.question-progress {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #dfe9da;
+}
+
+.question-progress-bar {
+  display: block;
+  width: 33.3333%;
+  height: 100%;
+  border-radius: 20px;
+  background: #316b58;
+  transition: transform 0.25s ease;
+}
+
+/* 제목 */
+
+.question-header {
+  margin-top: 55px;
+}
+
+.question-header h1 {
+  margin: 0;
+  color: #316b58;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.8px;
+  white-space: pre-line;
+}
+
+/* 질문 내용 */
+
+.question-content {
+  margin-top: 53px;
+}
+
+.question-guide {
+  margin: 0 12px 12px;
+  color: #191919;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.25px;
+}
+
+.question-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.question-card {
+  width: 100%;
+  padding: 14px 8px 10px;
+  border: 1px solid #b8c9c2;
+  border-radius: 15px;
+  background: #ffffff;
+}
+
+.question-card-title {
+  display: flex;
+  align-items: center;
+  min-height: 21px;
+  padding: 0 6px;
+  color: #316b58;
+}
+
+.question-card-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  margin-right: 2px;
+  align-items: center;
+  justify-content: center;
+  color: #316b58;
+  font-size: 18px;
+  line-height: 1;
+  transform: rotate(-25deg);
+}
+
+.question-card-title strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.35px;
+}
+
+.question-card-title small {
+  margin-left: 5px;
+  color: #777777;
+  font-size: 8px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* 선택지 */
+
+.question-options {
+  display: flex;
+  width: 100%;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.question-option {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 35px;
+  padding: 0 5px;
+  border: 1px solid #b8c9c2;
+  border-radius: 15px;
+  outline: none;
+  background: #ffffff;
+  color: #316b58;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.question-option:hover {
+  border-color: #75ad7c;
+}
+
+.question-option:active {
+  transform: scale(0.96);
+}
+
+.question-option.selected {
+  border-color: #64ad6d;
+  background: #d8f3d6;
+  color: #285e4c;
+  font-weight: 600;
+}
+
+/* 오류 */
+
+.question-error {
+  margin: 12px 8px 0;
+  color: #ef3f3f;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 하단 버튼 */
+
+.question-actions {
+  position: absolute;
+  right: 25px;
+  bottom: 45px;
+  left: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.question-next-button {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 15px;
+  background: #316b58;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.question-next-button:hover {
+  background: #285847;
+}
+
+.question-next-button:active {
+  transform: scale(0.985);
+}
+
+.question-skip-button {
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #606060;
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+/* 화면이 짧으면 스크롤 가능하게 처리 */
+
+@media (max-height: 873px) {
+  .question-page {
+    min-height: 874px;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 401px) {
+  .question-page {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .question-actions {
+    right: 20px;
+    left: 20px;
+  }
+
+  .question-option {
+    padding: 0 3px;
+    font-size: 11px;
+  }
+}

@@ -1,168 +1,306 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { saveQuestionAnswer } from "../api/questionAnswers.js";
+import "./QuestionPage.css";
 
-const QUESTIONS = [
+const frequencyOptions = [
+  { value: "ZERO", label: "0회" },
+  { value: "ONE", label: "1회" },
+  { value: "TWO", label: "2회" },
+  { value: "THREE", label: "3회" },
+  { value: "FOUR_PLUS", label: "4회 이상" },
+];
+
+const STEPS = [
   {
-    code: "LEAVE_WORK_TIME",
-    title: "오늘 몇 시에 퇴근하시나요?",
-    type: "time",
-  },
-  {
-    code: "SLEEP_HOURS",
-    title: "어젯밤에 몇 시간 주무셨나요?",
-    type: "number",
-    placeholder: "예: 7.5",
-  },
-  {
-    code: "FATIGUE_LEVEL",
-    title: "현재 피로도는 어느 정도인가요?",
-    type: "select",
-    options: [
-      { value: "1", label: "1 · 전혀 피곤하지 않아요" },
-      { value: "2", label: "2 · 조금 피곤해요" },
-      { value: "3", label: "3 · 보통이에요" },
-      { value: "4", label: "4 · 많이 피곤해요" },
-      { value: "5", label: "5 · 매우 피곤해요" },
+    title: "평소 운동 습관을\n알려주세요",
+    description: "평소와 가장 가까운 습관을 선택해주세요.",
+    questions: [
+      {
+        code: "STRENGTH_TRAINING",
+        title: "근력운동",
+        icon: "♧",
+        type: "single",
+        options: frequencyOptions,
+      },
+      {
+        code: "CARDIO",
+        title: "유산소",
+        icon: "♧",
+        type: "single",
+        options: frequencyOptions,
+      },
+      {
+        code: "STRETCHING",
+        title: "스트레칭",
+        icon: "♧",
+        type: "single",
+        options: frequencyOptions,
+      },
     ],
   },
   {
-    code: "SKIN_CONDITION",
-    title: "오늘 피부 상태는 어떠신가요?",
-    type: "select",
-    options: [
-      { value: "DRY", label: "건조해요" },
-      { value: "NORMAL", label: "보통이에요" },
-      { value: "OILY", label: "유분이 많아요" },
-      { value: "SENSITIVE", label: "민감해요" },
+    title: "평소 피부 상태를\n알려주세요",
+    description: "평소와 가장 가까운 습관을 선택해주세요.",
+    questions: [
+      {
+        code: "SKIN_TYPE",
+        title: "피부타입",
+        icon: "♧",
+        type: "single",
+        options: [
+          { value: "DRY", label: "건성" },
+          { value: "OILY", label: "지성" },
+          { value: "COMBINATION", label: "복합성" },
+          { value: "UNKNOWN", label: "잘 모르겠어요" },
+        ],
+      },
+      {
+        code: "SKIN_CONCERN",
+        title: "피부고민",
+        icon: "♧",
+        type: "multiple",
+        note: "중복선택 가능",
+        options: [
+          { value: "DRYNESS", label: "건조함" },
+          { value: "ACNE", label: "여드름" },
+          { value: "SENSITIVE", label: "민감함" },
+          { value: "SEBUM", label: "피지" },
+          { value: "PORES", label: "모공" },
+          { value: "ELASTICITY", label: "탄력" },
+        ],
+      },
+      {
+        code: "SKINCARE_FREQUENCY",
+        title: "피부관리",
+        icon: "♧",
+        type: "single",
+        options: [
+          { value: "ZERO", label: "0회" },
+          { value: "MONTHLY_ONE", label: "월 1회" },
+          { value: "MONTHLY_TWO_THREE", label: "월 2~3회" },
+          { value: "WEEKLY_ONE_PLUS", label: "주 1회 이상" },
+        ],
+      },
     ],
   },
   {
-    code: "AVAILABLE_TIME",
-    title: "오늘 관리에 사용할 수 있는 시간은 얼마나 되시나요?",
-    type: "number",
-    placeholder: "분 단위로 입력해 주세요. 예: 30",
+    title: "평소 생활 습관을\n알려주세요",
+    description: "평소와 가장 가까운 습관을 선택해주세요.",
+    questions: [
+      {
+        code: "SUPPLEMENTS",
+        title: "영양제",
+        icon: "♧",
+        type: "multiple",
+        note: "중복선택 가능",
+        options: [
+          { value: "VITAMIN_D", label: "비타민D" },
+          { value: "VITAMIN_C", label: "비타민C" },
+          { value: "OMEGA_3", label: "오메가3" },
+          { value: "NONE", label: "먹지않음" },
+        ],
+      },
+      {
+        code: "WATER_INTAKE",
+        title: "하루 수분 섭취",
+        icon: "♧",
+        type: "single",
+        options: [
+          { value: "UNDER_500ML", label: "500mL미만" },
+          { value: "500ML", label: "500mL" },
+          { value: "1L", label: "1L" },
+          { value: "1_5L_PLUS", label: "1.5L이상" },
+        ],
+      },
+    ],
   },
 ];
 
 function QuestionPage() {
   const navigate = useNavigate();
 
-  const [index, setIndex] = useState(0);
-  const [value, setValue] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [answers, setAnswers] = useState({});
   const [error, setError] = useState("");
 
-  const question = QUESTIONS[index];
-  const userId = Number(localStorage.getItem("userId") || 1);
+  const step = STEPS[stepIndex];
 
-  const sendAnswer = async (skipped) => {
-    if (!skipped && !value) {
-      setError("답변을 입력하거나 건너뛰기를 선택해 주세요.");
-      return;
-    }
-
-    setSaving(true);
+  function selectAnswer(question, value) {
     setError("");
 
-    try {
-      await saveQuestionAnswer({
-        userId,
-        questionCode: question.code,
-        answerValue: skipped ? null : value,
-        skipped,
-      });
-
-      if (index === QUESTIONS.length - 1) {
-        navigate("/main");
-      } else {
-        setIndex(index + 1);
-        setValue("");
+    setAnswers((current) => {
+      if (question.type === "single") {
+        return {
+          ...current,
+          [question.code]: value,
+        };
       }
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setSaving(false);
+
+      const selectedValues = current[question.code] || [];
+
+      if (value === "NONE") {
+        return {
+          ...current,
+          [question.code]: selectedValues.includes("NONE")
+            ? []
+            : ["NONE"],
+        };
+      }
+
+      const valuesWithoutNone = selectedValues.filter(
+        (selectedValue) => selectedValue !== "NONE"
+      );
+
+      const nextValues = valuesWithoutNone.includes(value)
+        ? valuesWithoutNone.filter(
+            (selectedValue) => selectedValue !== value
+          )
+        : [...valuesWithoutNone, value];
+
+      return {
+        ...current,
+        [question.code]: nextValues,
+      };
+    });
+  }
+
+  function isSelected(question, value) {
+    const answer = answers[question.code];
+
+    if (question.type === "multiple") {
+      return Array.isArray(answer) && answer.includes(value);
     }
-  };
+
+    return answer === value;
+  }
+
+  function hasAnswered(question) {
+    const answer = answers[question.code];
+
+    if (question.type === "multiple") {
+      return Array.isArray(answer) && answer.length > 0;
+    }
+
+    return Boolean(answer);
+  }
+
+  function moveToNextStep(skipValidation = false) {
+  if (!skipValidation) {
+    const missingAnswer = step.questions.some(
+      (question) => !hasAnswered(question)
+    );
+
+    if (missingAnswer) {
+      setError("모든 항목을 선택해주세요.");
+      return;
+    }
+  }
+
+  localStorage.setItem(
+    "onboardingAnswers",
+    JSON.stringify(answers)
+  );
+
+  // 마지막 질문 단계가 끝나면 완료 화면으로 이동
+  if (stepIndex === STEPS.length - 1) {
+    navigate("/complete");
+    return;
+  }
+
+  // 마지막 단계가 아니면 다음 질문 화면 표시
+  setStepIndex((current) => current + 1);
+  setError("");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
   return (
-    <main className="page">
-      <section>
-        <div className="progress">
-          <span
-            style={{
-              width: `${((index + 1) / QUESTIONS.length) * 100}%`,
-            }}
-          />
-        </div>
+    <main className="question-page">
+      <div className="question-progress">
+        <span
+          className="question-progress-bar"
+          style={{
+            transform: `translateX(${stepIndex * 100}%)`,
+          }}
+        />
+      </div>
 
-        <p className="label">
-          QUESTION {index + 1} / {QUESTIONS.length}
-        </p>
+      <header className="question-header">
+        <h1>{step.title}</h1>
+      </header>
 
-        <h1>{question.title}</h1>
+      <section className="question-content">
+        <p className="question-guide">{step.description}</p>
 
-        <div className="answer-area">
-          {question.type === "select" ? (
-            <div className="choice-grid">
-              {question.options.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={
-                    value === option.value ? "choice active" : "choice"
-                  }
-                  onClick={() => setValue(option.value)}
+        <div className="question-card-list">
+          {step.questions.map((question) => (
+            <article
+              className="question-card"
+              key={question.code}
+            >
+              <div className="question-card-title">
+                <span
+                  className="question-card-icon"
+                  aria-hidden="true"
                 >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <input
-              className="answer-input"
-              type={question.type}
-              step={question.type === "number" ? "0.5" : undefined}
-              min={question.type === "number" ? "0" : undefined}
-              value={value}
-              placeholder={question.placeholder}
-              onChange={(event) => setValue(event.target.value)}
-            />
-          )}
+                  {question.icon}
+                </span>
 
-          {error && <p className="error">{error}</p>}
+                <strong>{question.title}</strong>
+
+                {question.note && (
+                  <small>{question.note}</small>
+                )}
+              </div>
+
+              <div className="question-options">
+                {question.options.map((option) => {
+                  const selected = isSelected(
+                    question,
+                    option.value
+                  );
+
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className={
+                        selected
+                          ? "question-option selected"
+                          : "question-option"
+                      }
+                      onClick={() =>
+                        selectAnswer(question, option.value)
+                      }
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </article>
+          ))}
         </div>
+
+        {error && <p className="question-error">{error}</p>}
       </section>
 
-      <div className="bottom-actions">
+      <footer className="question-actions">
         <button
-          className="primary"
+          className="question-next-button"
           type="button"
-          disabled={saving}
-          onClick={() => sendAnswer(false)}
+          onClick={() => moveToNextStep(false)}
         >
-          {saving ? "저장 중입니다..." : "답변 저장하기"}
+          다음
         </button>
 
         <button
-          className="secondary"
+          className="question-skip-button"
           type="button"
-          disabled={saving}
-          onClick={() => sendAnswer(true)}
+          onClick={() => moveToNextStep(true)}
         >
-          이 질문 건너뛰기
+          나중에 설정하기 건너뛰기
         </button>
-
-        <button
-          className="text-button"
-          type="button"
-          disabled={saving}
-          onClick={() => navigate("/main")}
-        >
-          질문에 답하지 않고 메인으로 이동하기
-        </button>
-      </div>
+      </footer>
     </main>
   );
 }
