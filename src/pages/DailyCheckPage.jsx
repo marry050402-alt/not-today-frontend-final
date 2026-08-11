@@ -2,21 +2,39 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveQuestionAnswer } from "../api/diagnosis.js";
 import { BottomNavigation } from "./DiagnosisPage.jsx";
+
 import veryLowIcon from "../assets/energy/frown.svg";
 import lowIcon from "../assets/energy/meh.svg";
 import normalIcon from "../assets/energy/neutral.svg";
 import highIcon from "../assets/energy/happy-01.svg";
 import veryHighIcon from "../assets/energy/lasso.svg";
+
+import veryLowSelectedIcon from "../assets/energy/frown-1.svg";
+import lowSelectedIcon from "../assets/energy/meh-1.svg";
+import normalSelectedIcon from "../assets/energy/neutral-1.svg";
+import highSelectedIcon from "../assets/energy/happy-01-1.svg";
+import veryHighSelectedIcon from "../assets/energy/lasso-1.svg";
+
 import "./DailyCheckPage.css";
 
 const TEST_USER_ID = 1;
 
 const ENERGY_OPTIONS = [
-  ["VERY_LOW", "매우 낮음", veryLowIcon],
-  ["LOW", "낮음", lowIcon],
-  ["NORMAL", "보통", normalIcon],
-  ["HIGH", "좋음", highIcon],
-  ["VERY_HIGH", "매우 좋음", veryHighIcon],
+  [
+    "VERY_LOW",
+    "매우 낮음",
+    veryLowIcon,
+    veryLowSelectedIcon,
+  ],
+  ["LOW", "낮음", lowIcon, lowSelectedIcon],
+  ["NORMAL", "보통", normalIcon, normalSelectedIcon],
+  ["HIGH", "좋음", highIcon, highSelectedIcon],
+  [
+    "VERY_HIGH",
+    "매우 좋음",
+    veryHighIcon,
+    veryHighSelectedIcon,
+  ],
 ];
 
 const SKIN_OPTIONS = [
@@ -237,7 +255,12 @@ export default function DailyCheckPage() {
 
           <div className="energy-option-list">
             {ENERGY_OPTIONS.map(
-              ([value, label, icon]) => {
+              ([
+                value,
+                label,
+                icon,
+                selectedIcon,
+              ]) => {
                 const selected = energy === value;
 
                 return (
@@ -253,7 +276,11 @@ export default function DailyCheckPage() {
                   >
                     <img
                       className="energy-option-icon"
-                      src={icon}
+                      src={
+                        selected
+                          ? selectedIcon
+                          : icon
+                      }
                       alt=""
                       aria-hidden="true"
                     />

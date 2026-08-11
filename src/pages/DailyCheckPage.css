@@ -36,8 +36,8 @@
   flex-shrink: 0;
   width: 100%;
   max-width: none;
-  transform: none;
   padding-bottom: env(safe-area-inset-bottom, 0);
+  transform: none;
 }
 
 .daily-check-brand {
@@ -69,7 +69,8 @@
   border: 1px solid #d6e2dc;
   border-radius: 16px;
   background: #ffffff;
-  box-shadow: 0 4px 7px rgba(49, 100, 82, 0.12);
+  box-shadow: 0 4px 7px
+    rgba(49, 100, 82, 0.12);
 }
 
 .daily-question-card h2 {
@@ -102,21 +103,15 @@
   background: transparent;
   color: #a3a5a3;
   font-size: 11px;
+  cursor: pointer;
 }
 
-.energy-option svg {
-  width: 44px;
-  height: 44px;
-  fill: #ffffff;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.energy-option .face-eye {
-  fill: currentColor;
-  stroke: none;
+.energy-option-icon {
+  display: block;
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .energy-option.selected {
@@ -124,9 +119,15 @@
   font-weight: 600;
 }
 
-.energy-option.selected svg {
-  fill: #316c58;
-  color: #ffffff;
+.energy-option.selected span {
+  color: #316c58;
+  font-weight: 700;
+}
+
+.energy-option:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid #316c58;
+  outline-offset: 3px;
 }
 
 .sleep-card input {
@@ -176,6 +177,7 @@
   color: #316452;
   font-size: 12px;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .daily-choice.selected {
@@ -188,7 +190,7 @@
 
 .skin-list {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 5px;
 }
 
@@ -226,14 +228,19 @@
   color: #ffffff;
   font-size: 15px;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .daily-analyze-button:active {
   opacity: 0.85;
 }
 
-/* 분석 로딩 화면 */
+.daily-analyze-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
 
+/* 분석 로딩 화면입니다. */
 .analysis-loading-page {
   min-height: max(100dvh, 874px);
   overflow: hidden;
@@ -253,11 +260,11 @@
 .loading-heart::before,
 .loading-heart::after {
   position: absolute;
-  content: "";
   width: 148px;
   height: 200px;
   border-radius: 90px 90px 20px 20px;
   background: inherit;
+  content: "";
 }
 
 .loading-heart::before {
@@ -288,7 +295,8 @@
   bottom: 181px;
   width: 243px;
   height: 143px;
-  border: 31px solid rgba(215, 255, 153, 0.48);
+  border: 31px solid
+    rgba(215, 255, 153, 0.48);
   border-top-color: transparent;
   border-left-color: transparent;
   transform: rotate(7deg) skewX(-13deg);
@@ -308,12 +316,18 @@
       rgba(255, 255, 255, 0.72),
       transparent 24%
     ),
-    linear-gradient(145deg, #d9ffff, #67cbc4 72%);
+    linear-gradient(
+      145deg,
+      #d9ffff,
+      #67cbc4 72%
+    );
   box-shadow:
-    inset -7px -8px 14px rgba(29, 126, 117, 0.2),
+    inset -7px -8px 14px
+      rgba(29, 126, 117, 0.2),
     0 10px 18px rgba(49, 108, 88, 0.12);
   transform: translateX(-50%);
-  animation: character-float 1.7s ease-in-out infinite;
+  animation: character-float
+    1.7s ease-in-out infinite;
 }
 
 .character-shine {
@@ -394,6 +408,13 @@
   }
 }
 
+@media (max-width: 560px) {
+  .energy-option-icon {
+    width: 42px;
+    height: 42px;
+  }
+}
+
 @media (max-width: 360px) {
   .daily-check-content {
     padding-right: 18px;
@@ -405,29 +426,15 @@
     padding-left: 10px;
   }
 
-  .energy-option svg {
+  .energy-option-icon {
     width: 40px;
     height: 40px;
   }
 }
+
 @supports not (height: 100dvh) {
   .daily-check-page,
   .analysis-loading-page {
     height: 100vh;
-  }
-}
-
-.energy-option-icon {
-  display: block;
-  width: 50px;
-  height: 50px;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-@media (max-width: 560px) {
-  .energy-option-icon {
-    width: 42px;
-    height: 42px;
   }
 }
