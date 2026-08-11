@@ -1,11 +1,18 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+} from "react-router-dom";
 
 import StartPage from "./pages/StartPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import QuestionPage from "./pages/QuestionPage.jsx";
-import CompletePage from "./pages/CompletePage";
-import MainPage from "./pages/MainPage";
+import CompletePage from "./pages/CompletePage.jsx";
+import MainPage from "./pages/MainPage.jsx";
+import DiagnosisPage from "./pages/DiagnosisPage.jsx";
+import DailyCheckPage from "./pages/DailyCheckPage.jsx";
 
 function App() {
   return (
@@ -15,8 +22,22 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/question" element={<QuestionPage />} />
-        <Route path="/main" element={<MainPage />} />
         <Route path="/complete" element={<CompletePage />} />
+        <Route path="/main" element={<MainPage />} />
+        <Route
+          path="/diagnosis"
+          element={<DiagnosisPage />}
+        />
+        <Route
+          path="/daily-check"
+          element={<DailyCheckPage />}
+        />
+
+        {/* 존재하지 않는 주소는 시작 화면으로 이동합니다. */}
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
       </Routes>
     </BrowserRouter>
   );

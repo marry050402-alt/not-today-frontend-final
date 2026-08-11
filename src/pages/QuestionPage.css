@@ -111,16 +111,13 @@ button {
 }
 
 .question-card-icon {
-  display: inline-flex;
+  display: block;
   width: 20px;
   height: 20px;
-  margin-right: 2px;
-  align-items: center;
-  justify-content: center;
-  color: #316b58;
-  font-size: 18px;
-  line-height: 1;
-  transform: rotate(-25deg);
+  margin-right: 5px;
+  flex-shrink: 0;
+  object-fit: contain;
+  transform: none;
 }
 
 .question-card-title strong {
@@ -235,7 +232,7 @@ button {
   cursor: pointer;
 }
 
-/* 화면이 짧으면 스크롤 가능하게 처리 */
+/* 화면이 짧으면 스크롤 가능 */
 
 @media (max-height: 873px) {
   .question-page {

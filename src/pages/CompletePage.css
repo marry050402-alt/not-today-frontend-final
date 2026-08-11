@@ -1,5 +1,3 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
-
 * {
   box-sizing: border-box;
 }
@@ -11,201 +9,158 @@ body,
   margin: 0;
 }
 
-body {
-  background: #292929;
-  font-family:
-    "Pretendard",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-}
-
 button {
   font: inherit;
 }
 
 .complete-page {
   position: relative;
-  display: flex;
   width: 100%;
   max-width: 402px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 0 25px 47px;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
-  background: #f9fff6;
-  color: #111111;
+  background: #f8fff4;
+  color: #316452;
+  text-align: center;
 }
 
-/* 배경 장식 */
+/* 배경 SVG 공통 */
 
 .complete-decoration {
   position: absolute;
   z-index: 0;
+  display: block;
+  max-width: none;
+  height: auto;
   pointer-events: none;
   user-select: none;
 }
 
-.complete-decoration.heart {
-  top: 125px;
-  left: 38px;
-  color: #d8f0db;
-  font-family: Arial, sans-serif;
-  font-size: 73px;
-  font-weight: 300;
-  line-height: 1;
-  transform: rotate(-13deg);
+/* 오른쪽 위 하트 */
+
+.complete-heart {
+  top: 20px;
+  right: -38px;
+  width: 275px;
 }
 
-.complete-decoration.drop {
-  top: 167px;
-  right: 33px;
-  width: 49px;
-  height: 63px;
-  fill: none;
-  stroke: #d9f0e6;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transform: rotate(9deg);
+/* 왼쪽 가운데 물방울 */
+
+.complete-drop {
+  top: 28%;
+  left: -48px;
+  width: 165px;
 }
 
-.complete-decoration.heartbeat {
-  right: -7px;
-  bottom: 200px;
-  width: 128px;
-  height: 59px;
-  fill: none;
-  stroke: #dcefd4;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* 오른쪽 아래 심전도 */
+
+.complete-pulse {
+  top: 52%;
+  right: -68px;
+  width: 270px;
 }
+
+/* 가운데 문구 */
 
 .complete-content {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  width: 100%;
-  margin-bottom: 85px;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.complete-icon {
-  position: relative;
-  display: flex;
-  width: 118px;
-  height: 118px;
-  margin-bottom: 38px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #d9f3d7;
-}
-
-.complete-icon::before,
-.complete-icon::after {
   position: absolute;
-  border-radius: 50%;
-  background: rgba(117, 174, 124, 0.2);
-  content: "";
-}
-
-.complete-icon::before {
-  top: -13px;
-  left: -16px;
-  width: 33px;
-  height: 33px;
-}
-
-.complete-icon::after {
-  right: -10px;
-  bottom: 5px;
-  width: 22px;
-  height: 22px;
-}
-
-.complete-icon span {
-  display: flex;
-  width: 66px;
-  height: 66px;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 3px;
-  border-radius: 50%;
-  background: #316b58;
-  color: #ffffff;
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1;
+  z-index: 2;
+  top: 35%;
+  right: 20px;
+  left: 20px;
+  transform: translateY(-50%);
 }
 
 .complete-content h1 {
   margin: 0;
-  color: #316b58;
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.9px;
+  color: #316452;
+  font-size: clamp(32px, 9vw, 40px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -1.8px;
+  word-break: keep-all;
 }
 
 .complete-content p {
-  margin: 16px 0 0;
-  color: #606060;
-  font-size: 14px;
+  margin: 25px 0 0;
+  color: #56635c;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.55;
-  letter-spacing: -0.35px;
+  letter-spacing: -0.4px;
+  word-break: keep-all;
 }
+
+/* 홈 버튼 */
 
 .complete-home-button {
   position: absolute;
-  z-index: 2;
-  right: 25px;
-  bottom: 47px;
-  left: 25px;
-  height: 50px;
+  z-index: 3;
+  right: 28px;
+  bottom: max(70px, calc(env(safe-area-inset-bottom) + 28px));
+  left: 28px;
+  height: 58px;
+  padding: 0;
   border: 0;
-  border-radius: 15px;
-  background: #316b58;
+  border-radius: 16px;
+  background: #316c58;
   color: #ffffff;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    transform 0.1s ease;
+    transform 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .complete-home-button:hover {
-  background: #285847;
+  background: #285f4e;
 }
 
 .complete-home-button:active {
   transform: scale(0.985);
+  background: #245443;
 }
 
-@media (min-width: 403px) {
-  .complete-page {
-    min-height: 874px;
+.complete-home-button:focus-visible {
+  outline: 3px solid rgba(49, 108, 88, 0.25);
+  outline-offset: 3px;
+}
+
+/* 화면 높이가 짧은 기기 */
+
+@media (max-height: 720px) {
+  .complete-heart {
+    top: 5px;
+    width: 230px;
   }
-}
 
-@media (max-height: 700px) {
-  .complete-page {
-    min-height: 700px;
+  .complete-drop {
+    left: -40px;
+    width: 145px;
+  }
+
+  .complete-pulse {
+    right: -55px;
+    width: 235px;
   }
 
   .complete-content {
-    margin-bottom: 65px;
+    top: 36%;
+  }
+
+  .complete-content h1 {
+    font-size: 32px;
+  }
+
+  .complete-content p {
+    margin-top: 18px;
+    font-size: 14px;
   }
 
   .complete-home-button {
-    bottom: 25px;
+    bottom: 30px;
+    height: 54px;
   }
 }

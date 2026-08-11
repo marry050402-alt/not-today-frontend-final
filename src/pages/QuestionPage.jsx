@@ -18,21 +18,21 @@ const STEPS = [
       {
         code: "STRENGTH_TRAINING",
         title: "근력운동",
-        icon: "♧",
+        icon: "/icons/biceps-flexed.svg",
         type: "single",
         options: frequencyOptions,
       },
       {
         code: "CARDIO",
         title: "유산소",
-        icon: "♧",
+        icon: "/icons/workout-run.svg",
         type: "single",
         options: frequencyOptions,
       },
       {
         code: "STRETCHING",
         title: "스트레칭",
-        icon: "♧",
+        icon: "/icons/workout-stretching.svg",
         type: "single",
         options: frequencyOptions,
       },
@@ -45,7 +45,7 @@ const STEPS = [
       {
         code: "SKIN_TYPE",
         title: "피부타입",
-        icon: "♧",
+        icon: "/icons/wudu.svg",
         type: "single",
         options: [
           { value: "DRY", label: "건성" },
@@ -57,7 +57,7 @@ const STEPS = [
       {
         code: "SKIN_CONCERN",
         title: "피부고민",
-        icon: "♧",
+        icon: "/icons/body-soap.svg",
         type: "multiple",
         note: "중복선택 가능",
         options: [
@@ -72,7 +72,7 @@ const STEPS = [
       {
         code: "SKINCARE_FREQUENCY",
         title: "피부관리",
-        icon: "♧",
+        icon: "/icons/ai-magic.svg",
         type: "single",
         options: [
           { value: "ZERO", label: "0회" },
@@ -90,7 +90,7 @@ const STEPS = [
       {
         code: "SUPPLEMENTS",
         title: "영양제",
-        icon: "♧",
+        icon: "/icons/pill.svg",
         type: "multiple",
         note: "중복선택 가능",
         options: [
@@ -103,13 +103,13 @@ const STEPS = [
       {
         code: "WATER_INTAKE",
         title: "하루 수분 섭취",
-        icon: "♧",
+        icon: "/icons/droplets.svg",
         type: "single",
         options: [
-          { value: "UNDER_500ML", label: "500mL미만" },
+          { value: "UNDER_500ML", label: "500mL 미만" },
           { value: "500ML", label: "500mL" },
           { value: "1L", label: "1L" },
-          { value: "1_5L_PLUS", label: "1.5L이상" },
+          { value: "1_5L_PLUS", label: "1.5L 이상" },
         ],
       },
     ],
@@ -185,33 +185,31 @@ function QuestionPage() {
   }
 
   function moveToNextStep(skipValidation = false) {
-  if (!skipValidation) {
-    const missingAnswer = step.questions.some(
-      (question) => !hasAnswered(question)
+    if (!skipValidation) {
+      const missingAnswer = step.questions.some(
+        (question) => !hasAnswered(question)
+      );
+
+      if (missingAnswer) {
+        setError("모든 항목을 선택해주세요.");
+        return;
+      }
+    }
+
+    localStorage.setItem(
+      "onboardingAnswers",
+      JSON.stringify(answers)
     );
 
-    if (missingAnswer) {
-      setError("모든 항목을 선택해주세요.");
+    if (stepIndex === STEPS.length - 1) {
+      navigate("/complete");
       return;
     }
+
+    setStepIndex((current) => current + 1);
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
-  localStorage.setItem(
-    "onboardingAnswers",
-    JSON.stringify(answers)
-  );
-
-  // 마지막 질문 단계가 끝나면 완료 화면으로 이동
-  if (stepIndex === STEPS.length - 1) {
-    navigate("/complete");
-    return;
-  }
-
-  // 마지막 단계가 아니면 다음 질문 화면 표시
-  setStepIndex((current) => current + 1);
-  setError("");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
 
   return (
     <main className="question-page">
@@ -238,12 +236,12 @@ function QuestionPage() {
               key={question.code}
             >
               <div className="question-card-title">
-                <span
+                <img
                   className="question-card-icon"
+                  src={question.icon}
+                  alt=""
                   aria-hidden="true"
-                >
-                  {question.icon}
-                </span>
+                />
 
                 <strong>{question.title}</strong>
 
@@ -281,7 +279,11 @@ function QuestionPage() {
           ))}
         </div>
 
-        {error && <p className="question-error">{error}</p>}
+        {error && (
+          <p className="question-error" role="alert">
+            {error}
+          </p>
+        )}
       </section>
 
       <footer className="question-actions">
