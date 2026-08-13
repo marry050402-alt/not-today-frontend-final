@@ -1,0 +1,842 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap");
+
+.beauty-route-page,
+.beauty-route-page * {
+  box-sizing: border-box;
+}
+
+.beauty-route-page {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  background: #292929;
+  color: #242b27;
+  font-family: "Noto Sans KR", sans-serif;
+}
+
+.beauty-route-page button,
+.beauty-route-page input {
+  font-family: inherit;
+}
+
+.beauty-route-container {
+  position: relative;
+  width: 100%;
+  max-width: 402px;
+  height: 100dvh;
+  min-height: 650px;
+  margin: 0 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #f9fff6;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 공통 상단 메뉴입니다. */
+
+.beauty-route-header {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  width: 100%;
+  height: 78px;
+  padding: 30px 25px 0;
+  grid-template-columns: 32px 1fr 32px;
+  align-items: start;
+  background: #f9fff6;
+  color: #316452;
+}
+
+.beauty-route-header button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #316452;
+  font-family: Arial, sans-serif;
+  font-size: 29px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.beauty-route-header button:last-child {
+  font-size: 25px;
+}
+
+.beauty-route-header strong {
+  padding-top: 3px;
+  color: #316452;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 단계 진행 상태를 표시합니다. */
+
+.beauty-progress {
+  position: relative;
+  z-index: 20;
+  width: calc(100% - 50px);
+  height: 6px;
+  margin: -3px 25px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dfeade;
+}
+
+.beauty-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #316c58;
+  transition: width 0.25s ease;
+}
+
+/* 첫 번째 소개 화면입니다. */
+
+.beauty-intro-hero {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  overflow: hidden;
+  background: #f9fff6;
+}
+
+.beauty-intro-hero > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.beauty-intro-gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(249, 255, 246, 0.05) 0%,
+      rgba(249, 255, 246, 0.02) 48%,
+      rgba(249, 255, 246, 0.7) 80%,
+      #f9fff6 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(249, 255, 246, 0.96) 0%,
+      rgba(249, 255, 246, 0.73) 36%,
+      rgba(249, 255, 246, 0.08) 78%
+    );
+  pointer-events: none;
+}
+
+.beauty-intro-copy {
+  position: absolute;
+  z-index: 2;
+  top: 93px;
+  left: 35px;
+}
+
+.beauty-intro-copy h1 {
+  margin: 0;
+  color: #316452;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -1px;
+}
+
+.beauty-intro-copy p {
+  margin: 14px 0 0;
+  color: #555d58;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.beauty-intro-copy strong {
+  color: #316452;
+  font-weight: 800;
+}
+
+/* 소개 화면의 기능 안내 영역입니다. */
+
+.beauty-feature-panel {
+  position: relative;
+  z-index: 5;
+  min-height: 455px;
+  margin: -42px 24px 24px;
+  padding: 42px 25px 24px;
+  border-radius: 18px 18px 0 0;
+  background: rgba(249, 255, 246, 0.98);
+}
+
+.beauty-feature {
+  display: grid;
+  margin-bottom: 25px;
+  grid-template-columns: 49px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.beauty-feature-icon {
+  display: grid;
+  width: 49px;
+  height: 49px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf5e9;
+  color: #31705d;
+}
+
+.beauty-feature-icon img {
+  display: block;
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+
+.beauty-feature h2 {
+  margin: 0 0 5px;
+  color: #1e2521;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.beauty-feature p {
+  margin: 0;
+  color: #707772;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+/* 공통 주요 버튼입니다. */
+
+.beauty-main-button {
+  width: 100%;
+  min-height: 49px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 14px;
+  background: #316c58;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.beauty-feature-panel > .beauty-main-button {
+  margin-top: 8px;
+}
+
+.beauty-main-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.beauty-main-button:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+/* 조건 및 선호 선택 화면입니다. */
+
+.beauty-step-content {
+  position: relative;
+  min-height: calc(100dvh - 81px);
+  padding: 48px 25px 105px;
+  background: #f9fff6;
+}
+
+.beauty-step-content > h1 {
+  margin: 0;
+  color: #316452;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.8px;
+}
+
+.beauty-condition-area,
+.beauty-preference-area {
+  margin-top: 58px;
+}
+
+.beauty-selection-card {
+  margin-bottom: 14px;
+  padding: 13px;
+  border: 1px solid #bfd2ca;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.beauty-selection-title {
+  display: block;
+  margin: 0 0 9px 3px;
+  color: #41695b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.beauty-selection-title small,
+.beauty-selection-card h2 small {
+  margin-left: 4px;
+  color: #7b847f;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.beauty-selection-card h2 {
+  display: flex;
+  margin: 0 0 10px;
+  align-items: center;
+  gap: 5px;
+  color: #3e695a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.beauty-section-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* 방문 예정일 입력창입니다. */
+
+.beauty-date-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.beauty-date-field {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 14px;
+  border: 1px solid #c3d3cd;
+  border-radius: 12px;
+  outline: none;
+  background: #ffffff;
+  color: #56605b;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.beauty-date-field:focus {
+  border-color: #5d9b84;
+}
+
+.beauty-date-field::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 0;
+  width: 44px;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.beauty-date-icon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* 선택 버튼 영역입니다. */
+
+.beauty-four-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.beauty-concern-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.beauty-three-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.beauty-select-button {
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 7px;
+  border: 1px solid #bfd0c9;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #547064;
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.beauty-concern-grid .beauty-select-button {
+  min-width: 72px;
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.beauty-select-button.selected {
+  border-color: #88bd8e;
+  background: #d8f2cf;
+  color: #2c6d58;
+  font-weight: 700;
+  box-shadow: inset 0 0 5px
+    rgba(49, 108, 88, 0.08);
+}
+
+.beauty-select-button:focus-visible {
+  outline: 2px solid rgba(49, 108, 88, 0.3);
+  outline-offset: 2px;
+}
+
+.beauty-error {
+  margin: 14px 0 0;
+  color: #c95048;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.beauty-bottom-button {
+  position: absolute;
+  right: 25px;
+  bottom: 28px;
+  left: 25px;
+  width: calc(100% - 50px);
+}
+
+/* 추천 결과 화면입니다. */
+
+.beauty-result-content {
+  min-height: calc(100dvh - 78px);
+  padding: 31px 25px 35px;
+  background: #f9fff6;
+}
+
+.beauty-result-heading {
+  display: grid;
+  grid-template-columns: 1fr 112px;
+  align-items: start;
+  gap: 7px;
+}
+
+.beauty-result-heading h1 {
+  margin: 0;
+  color: #316452;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.7px;
+}
+
+.beauty-result-heading p {
+  margin: 12px 0 0;
+  color: #6c746f;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.beauty-result-heading > img {
+  display: block;
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+}
+
+.beauty-result-summary {
+  display: grid;
+  margin-top: 27px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.beauty-summary-box {
+  display: grid;
+  min-height: 64px;
+  padding: 12px;
+  grid-template-columns: 37px 1fr;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #bfd2ca;
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+.beauty-summary-icon {
+  display: grid;
+  width: 37px;
+  height: 37px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf5e9;
+}
+
+.beauty-summary-icon img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.beauty-summary-box div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.beauty-summary-box small {
+  color: #777f7a;
+  font-size: 9px;
+}
+
+.beauty-summary-box strong {
+  color: #316452;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.beauty-route-list-title {
+  margin: 25px 0 12px;
+  color: #202622;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.beauty-route-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.beauty-result-card {
+  padding: 13px;
+  border: 1px solid #bfd2ca;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.beauty-result-step-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.beauty-result-step-label span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dfeee3;
+  color: #326b58;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.beauty-result-step-label strong {
+  color: #3e705f;
+  font-size: 10px;
+}
+
+.beauty-result-product {
+  display: grid;
+  margin-top: 12px;
+  grid-template-columns: 98px 1fr;
+  align-items: start;
+  gap: 12px;
+}
+
+.beauty-result-thumbnail {
+  width: 98px;
+  min-height: 105px;
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      145deg,
+      #eeeeec,
+      #dcdeda
+    );
+}
+
+.beauty-result-product h3 {
+  margin: 3px 0 8px;
+  color: #346c59;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.beauty-result-product p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: #666e69;
+  font-size: 10px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.beauty-result-tags {
+  display: flex;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.beauty-result-tags span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #edf1e9;
+  color: #707b74;
+  font-size: 8px;
+}
+
+.beauty-result-card > button {
+  width: 100%;
+  height: 35px;
+  margin-top: 12px;
+  border: 1px solid #bfd2ca;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #316452;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.beauty-result-comment {
+  display: grid;
+  margin: 16px 0 25px;
+  padding: 12px;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  gap: 10px;
+  border-radius: 13px;
+  background: #def7ee;
+}
+
+.beauty-result-comment img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.beauty-result-comment strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #326b58;
+  font-size: 11px;
+}
+
+.beauty-result-comment p {
+  margin: 0;
+  color: #64716b;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+/* 예약 준비 중 팝업입니다. */
+
+/* 예약 준비 모달의 어두운 배경 */
+.beauty-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  width: min(100%, 402px);
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(16, 25, 21, 0.48);
+  transform: translateX(-50%);
+  animation: beauty-backdrop-fade 0.2s ease;
+}
+
+/* 화면 아래에서 올라오는 모달 */
+.beauty-reservation-modal {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 43px 25px 32px;
+  border-radius: 25px 25px 0 0;
+  background: #ffffff;
+  box-shadow: 0 -8px 25px rgba(25, 61, 49, 0.14);
+  color: #316452;
+  text-align: center;
+  animation: beauty-modal-up 0.28s ease-out;
+}
+
+/* 위쪽 회색 손잡이 */
+.beauty-reservation-modal::before {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 62px;
+  height: 6px;
+  border-radius: 999px;
+  background: #d9d9d9;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.beauty-reservation-modal h2 {
+  margin: 0;
+  color: #316452;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+}
+
+.beauty-modal-divider {
+  width: 100%;
+  height: 1px;
+  margin: 19px 0 16px;
+  background: #e5e5e5;
+}
+
+.beauty-reservation-modal p {
+  margin: 0 0 17px;
+  color: #666d69;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.2px;
+}
+
+.beauty-reservation-modal p strong {
+  color: #316452;
+  font-weight: 700;
+}
+
+.beauty-reservation-modal .beauty-main-button {
+  width: 100%;
+  height: 50px;
+  margin: 8px 0 0;
+  border: 0;
+  border-radius: 13px;
+  background: #316452;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.beauty-reservation-modal > small {
+  display: block;
+  margin-top: 12px;
+  color: #b1b7b4;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@keyframes beauty-backdrop-fade {
+  from {
+    background: rgba(16, 25, 21, 0);
+  }
+
+  to {
+    background: rgba(16, 25, 21, 0.48);
+  }
+}
+
+@keyframes beauty-modal-up {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .beauty-reservation-modal {
+    padding-bottom: calc(
+      32px + env(safe-area-inset-bottom)
+    );
+  }
+}
+
+/* 작은 화면을 조정합니다. */
+
+@media (max-width: 360px) {
+  .beauty-route-header {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .beauty-progress {
+    width: calc(100% - 36px);
+    margin-right: 18px;
+    margin-left: 18px;
+  }
+
+  .beauty-step-content,
+  .beauty-result-content {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .beauty-bottom-button {
+    right: 18px;
+    left: 18px;
+    width: calc(100% - 36px);
+  }
+
+  .beauty-result-heading {
+    grid-template-columns: 1fr 92px;
+  }
+
+  .beauty-result-heading > img {
+    width: 92px;
+    height: 92px;
+  }
+
+  .beauty-four-grid {
+    gap: 4px;
+  }
+
+  .beauty-select-button {
+    padding-right: 4px;
+    padding-left: 4px;
+    font-size: 9px;
+  }
+}
+
+@media (min-width: 403px) {
+  .beauty-route-container {
+    box-shadow: 0 0 30px
+      rgba(49, 100, 82, 0.1);
+  }
+}
+
+@supports not (height: 100dvh) {
+  .beauty-route-container {
+    height: 100vh;
+  }
+
+  .beauty-step-content,
+  .beauty-result-content {
+    min-height: calc(100vh - 81px);
+  }
+}

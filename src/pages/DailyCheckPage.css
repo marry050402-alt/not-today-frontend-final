@@ -28,6 +28,7 @@
 }
 
 /* 하단 메뉴를 화면 내부에 배치합니다. */
+
 .daily-check-page > .diagnosis-bottom-nav {
   position: static;
   right: auto;
@@ -36,7 +37,10 @@
   flex-shrink: 0;
   width: 100%;
   max-width: none;
-  padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-bottom: env(
+    safe-area-inset-bottom,
+    0
+  );
   transform: none;
 }
 
@@ -190,8 +194,14 @@
 
 .skin-list {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 5px;
+}
+
+.skin-list .daily-choice {
+  width: 100%;
+  padding: 0 2px;
+  font-size: 11px;
 }
 
 .skin-list .daily-choice {
@@ -209,6 +219,24 @@
 
 .care-list .daily-choice {
   min-width: 65px;
+}
+
+.difficulty-list {
+  display: grid;
+  grid-template-columns:
+    1fr 1fr 1.35fr 1fr;
+  gap: 7px;
+}
+
+.difficulty-list .daily-choice {
+  width: 100%;
+  padding: 0 8px;
+}
+
+.difficulty-list .daily-choice:last-child {
+  width: auto;
+  min-width: 65px;
+  justify-self: start;
 }
 
 .daily-check-error {
@@ -240,146 +268,92 @@
   opacity: 0.65;
 }
 
-/* 분석 로딩 화면입니다. */
+/* 분석 로딩 화면을 구성합니다. */
+
 .analysis-loading-page {
   min-height: max(100dvh, 874px);
   overflow: hidden;
+  background: #f8fff5;
+}
+
+/* 분석 로딩 화면에만 배경 장식을 표시합니다. */
+
+.loading-heart,
+.loading-drop,
+.loading-pulse {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  user-select: none;
+  pointer-events: none;
 }
 
 .loading-heart {
-  position: absolute;
-  top: 43px;
-  right: -14px;
-  width: 245px;
-  height: 245px;
-  background: rgba(184, 255, 230, 0.42);
-  border-radius: 56% 44% 49% 51%;
-  transform: rotate(-38deg);
-}
-
-.loading-heart::before,
-.loading-heart::after {
-  position: absolute;
-  width: 148px;
-  height: 200px;
-  border-radius: 90px 90px 20px 20px;
-  background: inherit;
-  content: "";
-}
-
-.loading-heart::before {
-  top: -60px;
-  left: 5px;
-}
-
-.loading-heart::after {
-  top: 2px;
-  right: -49px;
-  transform: rotate(90deg);
+  top: -45px;
+  right: -92px;
+  width: 301px;
+  height: 286px;
+  background-image:
+    url("../assets/auth/auth-background-heart.svg");
 }
 
 .loading-drop {
-  position: absolute;
-  top: 286px;
-  left: -48px;
-  width: 148px;
-  height: 245px;
-  border-radius: 75% 25% 65% 35%;
-  background: rgba(211, 255, 197, 0.52);
-  transform: rotate(13deg);
+  top: 280px;
+  left: -53px;
+  width: 179px;
+  height: 263px;
+  background-image:
+    url("../assets/auth/auth-background-drop.svg");
 }
 
 .loading-pulse {
-  position: absolute;
-  right: -38px;
-  bottom: 181px;
-  width: 243px;
-  height: 143px;
-  border: 31px solid
-    rgba(215, 255, 153, 0.48);
-  border-top-color: transparent;
-  border-left-color: transparent;
-  transform: rotate(7deg) skewX(-13deg);
+  right: -105px;
+  bottom: 70px;
+  width: 353px;
+  height: 200px;
+  background-image:
+    url("../assets/auth/auth-background-pulse.svg");
 }
 
-.loading-character {
+/* 분석 중 표시되는 캐릭터를 구성합니다. */
+
+.loading-character-image {
   position: absolute;
   z-index: 3;
   top: 226px;
   left: 50%;
+  display: block;
   width: 105px;
   height: 105px;
-  border-radius: 52% 48% 48% 52%;
-  background:
-    radial-gradient(
-      circle at 35% 25%,
-      rgba(255, 255, 255, 0.72),
-      transparent 24%
-    ),
-    linear-gradient(
-      145deg,
-      #d9ffff,
-      #67cbc4 72%
-    );
-  box-shadow:
-    inset -7px -8px 14px
-      rgba(29, 126, 117, 0.2),
-    0 10px 18px rgba(49, 108, 88, 0.12);
+  object-fit: contain;
   transform: translateX(-50%);
-  animation: character-float
+  animation:
+    loading-character-float
     1.7s ease-in-out infinite;
+  user-select: none;
+  pointer-events: none;
 }
 
-.character-shine {
-  position: absolute;
-  top: 15px;
-  left: 24px;
-  width: 23px;
-  height: 12px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.38);
-  transform: rotate(-24deg);
+@keyframes loading-character-float {
+  0%,
+  100% {
+    transform: translate(-50%, 0)
+      rotate(-1.5deg);
+  }
+
+  50% {
+    transform: translate(-50%, -10px)
+      rotate(1.5deg);
+  }
 }
 
-.character-eye {
-  position: absolute;
-  top: 44px;
-  width: 23px;
-  height: 23px;
-  border: 3px solid #ffffff;
-  border-radius: 50%;
-  background: #101b1a;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-.character-eye::after {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ffffff;
-  content: "";
-}
-
-.character-eye.left {
-  left: 21px;
-}
-
-.character-eye.right {
-  right: 21px;
-}
-
-.character-mouth {
-  position: absolute;
-  bottom: 25px;
-  left: 50%;
-  width: 18px;
-  height: 9px;
-  border-bottom: 3px solid #214e47;
-  border-radius: 0 0 20px 20px;
-  transform: translateX(-50%);
+@media (prefers-reduced-motion: reduce) {
+  .loading-character-image {
+    animation: none;
+  }
 }
 
 .analysis-loading-page > p {

@@ -7,18 +7,19 @@ function SignupPage() {
   const currentYear = new Date().getFullYear();
 
   const birthYears = Array.from(
-    { length: 100 },
-    (_, index) => String(currentYear - index)
-  );
+  { length: currentYear - 1900 + 1 },
+  (_, index) => String(currentYear - index)
+);
 
   const genderOptions = [
     { value: "FEMALE", label: "여성" },
     { value: "MALE", label: "남성" },
-    { value: "OTHER", label: "기타" },
+    { value: "OTHER", label: "선택안함" },
   ];
 
   const [form, setForm] = useState({
     email: "",
+    nickname: "",
     password: "",
     passwordConfirm: "",
     birthYear: "",
@@ -26,11 +27,13 @@ function SignupPage() {
   });
 
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const [pickerType, setPickerType] = useState(null);
   const [temporaryValue, setTemporaryValue] = useState("");
 
   const isValid =
     form.email.trim() !== "" &&
+    form.nickname.trim() !== "" &&
     form.password.length >= 8 &&
     form.passwordConfirm !== "" &&
     form.birthYear !== "" &&
@@ -79,11 +82,16 @@ function SignupPage() {
     return selectedGender?.label || "";
   }
 
-function handleSubmit(event) {
+  async function handleSubmit(event) {
   event.preventDefault();
 
-  if (!isValid) {
-    setError("모든 정보를 입력해주세요.");
+  if (!isValid || isLoading) {
+    setError("모든 정보를 입력해 주세요.");
+    return;
+  }
+
+  if (form.nickname.trim().length < 2) {
+    setError("닉네임은 2자 이상 입력해 주세요.");
     return;
   }
 
@@ -92,7 +100,98 @@ function handleSubmit(event) {
     return;
   }
 
-  navigate("/question");
+  setIsLoading(true);
+  setError("");
+
+  try {
+    const API_BASE_URL =
+      import.meta.env.VITE_API_BASE_URL ||
+      "http://localhost:8080";
+
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/auth/signup`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          nickname: form.nickname.trim(),
+          email: form.email.trim(),
+          gender: form.gender,
+          birthYear: Number(form.birthYear),
+          password: form.password,
+        }),
+      }
+    );
+
+    let data = null;
+
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok) {
+      const validationMessage = data?.errors
+        ? Object.values(data.errors).join(" ")
+        : "";
+
+      throw new Error(
+        validationMessage ||
+          data?.message ||
+          "회원가입에 실패했습니다."
+      );
+    }
+
+    if (!data?.accessToken) {
+      throw new Error(
+        "회원가입 토큰을 전달받지 못했습니다."
+      );
+    }
+
+    localStorage.setItem(
+      "accessToken",
+      data.accessToken
+    );
+
+    if (
+      data.userId !== undefined &&
+      data.userId !== null
+    ) {
+      localStorage.setItem(
+        "userId",
+        String(data.userId)
+      );
+    }
+
+    localStorage.setItem(
+      "nickname",
+      data.nickname || form.nickname.trim()
+    );
+
+    localStorage.setItem(
+      "subscriptionPlan",
+      data.subscriptionPlan || "FREE"
+    );
+
+    localStorage.setItem(
+      "accountCreatedAt",
+      new Date().toISOString()
+    );
+
+    navigate("/question", {
+      replace: true,
+    });
+  } catch (requestError) {
+    setError(
+      requestError.message ||
+        "회원가입 중 오류가 발생했습니다."
+    );
+  } finally {
+    setIsLoading(false);
+  }
 }
 
   const pickerOptions =
@@ -117,7 +216,7 @@ function handleSubmit(event) {
 
         <header className="signup-header">
           <h1>Not Today</h1>
-          <p>회원가입을 위해 정보를 입력해주세요.</p>
+          <p>회원가입을 위해 정보를 입력해 주세요.</p>
         </header>
 
         <form className="signup-form" onSubmit={handleSubmit}>
@@ -126,7 +225,7 @@ function handleSubmit(event) {
 
             <input
               type="email"
-              placeholder="이메일을 입력해주세요."
+              placeholder="이메일을 입력해 주세요."
               value={form.email}
               onChange={(event) =>
                 updateForm("email", event.target.value)
@@ -136,11 +235,25 @@ function handleSubmit(event) {
           </label>
 
           <label className="signup-field">
+            <span>닉네임</span>
+
+            <input
+              type="text"
+              placeholder="닉네임을 입력해 주세요."
+              value={form.nickname}
+              onChange={(event) =>
+                updateForm("nickname", event.target.value)
+              }
+              autoComplete="nickname"
+            />
+          </label>
+
+          <label className="signup-field">
             <span>비밀번호</span>
 
             <input
               type="password"
-              placeholder="8자 이상 입력해주세요."
+              placeholder="8자 이상 입력해 주세요."
               value={form.password}
               onChange={(event) =>
                 updateForm("password", event.target.value)
@@ -154,7 +267,7 @@ function handleSubmit(event) {
 
             <input
               type="password"
-              placeholder="비밀번호를 다시 입력해주세요."
+              placeholder="비밀번호를 다시 입력해 주세요."
               value={form.passwordConfirm}
               onChange={(event) =>
                 updateForm(
@@ -182,6 +295,7 @@ function handleSubmit(event) {
                 {form.birthYear
                   ? `${form.birthYear}년`
                   : "선택"}
+
                 <span className="picker-arrow">⌄</span>
               </button>
             </div>
@@ -201,6 +315,7 @@ function handleSubmit(event) {
                 {form.gender
                   ? getGenderLabel(form.gender)
                   : "선택"}
+
                 <span className="picker-arrow">⌄</span>
               </button>
             </div>
@@ -213,9 +328,11 @@ function handleSubmit(event) {
           <button
             className="signup-submit-button"
             type="submit"
-            disabled={!isValid}
+            disabled={!isValid || isLoading}
           >
-            회원가입하기
+            {isLoading
+              ? "회원가입 중입니다..."
+              : "회원가입하기"}
           </button>
         </form>
 

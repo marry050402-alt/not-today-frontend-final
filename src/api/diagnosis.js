@@ -1,12 +1,8 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:8080";
 
 export async function saveQuestionAnswer(answer) {
-  if (!API_BASE_URL) {
-    throw new Error(
-      "백엔드 서버 주소가 설정되지 않았습니다."
-    );
-  }
-
   const accessToken =
     localStorage.getItem("accessToken");
 
@@ -17,7 +13,20 @@ export async function saveQuestionAnswer(answer) {
   }
 
   const requestUrl =
-    `${API_BASE_URL}/api/v1/question-answers`;
+    `${API_BASE_URL}/api/v1/diagnosis/answers`;
+
+  // 사용자 ID는 JWT에서 확인하므로 요청 본문에서 제외합니다.
+  const { userId, ...answerWithoutUserId } = answer;
+
+  const requestBody = {
+    questionCode: answerWithoutUserId.questionCode,
+    answerValue:
+      answerWithoutUserId.answerValue ?? null,
+    answerValues:
+      answerWithoutUserId.answerValues ?? null,
+    skipped:
+      answerWithoutUserId.skipped ?? false,
+  };
 
   const response = await fetch(requestUrl, {
     method: "POST",
@@ -25,7 +34,7 @@ export async function saveQuestionAnswer(answer) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${accessToken}`,
     },
-    body: JSON.stringify(answer),
+    body: JSON.stringify(requestBody),
   });
 
   const responseText = await response.text();
@@ -41,11 +50,14 @@ export async function saveQuestionAnswer(answer) {
   }
 
   if (!response.ok) {
-    console.error("답변 저장 요청에 실패했습니다.", {
-      requestUrl,
-      status: response.status,
-      responseData,
-    });
+    console.error(
+      "답변 저장 요청에 실패했습니다.",
+      {
+        requestUrl,
+        status: response.status,
+        responseData,
+      }
+    );
 
     if (response.status === 401) {
       throw new Error(
@@ -59,8 +71,13 @@ export async function saveQuestionAnswer(answer) {
       );
     }
 
+    const validationMessage =
+      responseData?.errors &&
+      Object.values(responseData.errors)[0];
+
     throw new Error(
-      responseData?.message ||
+      validationMessage ||
+        responseData?.message ||
         `답변을 저장하지 못했습니다. (${response.status})`
     );
   }

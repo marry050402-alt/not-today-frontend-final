@@ -1,3 +1,4 @@
+import { saveQuestionAnswer } from "../api/diagnosis.js";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./QuestionPage.css";
@@ -122,6 +123,7 @@ function QuestionPage() {
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   const step = STEPS[stepIndex];
 
@@ -184,17 +186,60 @@ function QuestionPage() {
     return Boolean(answer);
   }
 
-  function moveToNextStep(skipValidation = false) {
-    if (!skipValidation) {
-      const missingAnswer = step.questions.some(
-        (question) => !hasAnswered(question)
-      );
+  async function moveToNextStep(
+  skipValidation = false
+) {
+  if (isSaving) return;
 
-      if (missingAnswer) {
-        setError("모든 항목을 선택해주세요.");
-        return;
-      }
+  if (!skipValidation) {
+    const missingAnswer = step.questions.some(
+      (question) => !hasAnswered(question)
+    );
+
+    if (missingAnswer) {
+      setError("모든 항목을 선택해 주세요.");
+      return;
     }
+  }
+
+  setIsSaving(true);
+  setError("");
+
+  try {
+    const requests = step.questions.map(
+  (question) => {
+    const answer = answers[question.code];
+    const answered = hasAnswered(question);
+
+    // 답하지 않은 문항만 건너뛰기로 저장합니다.
+    if (skipValidation && !answered) {
+      return saveQuestionAnswer({
+        questionCode: question.code,
+        answerValue: null,
+        answerValues: null,
+        skipped: true,
+      });
+    }
+
+    if (question.type === "multiple") {
+      return saveQuestionAnswer({
+        questionCode: question.code,
+        answerValue: null,
+        answerValues: answer,
+        skipped: false,
+      });
+    }
+
+    return saveQuestionAnswer({
+      questionCode: question.code,
+      answerValue: answer,
+      answerValues: null,
+      skipped: false,
+    });
+  }
+);
+
+    await Promise.all(requests);
 
     localStorage.setItem(
       "onboardingAnswers",
@@ -202,14 +247,35 @@ function QuestionPage() {
     );
 
     if (stepIndex === STEPS.length - 1) {
-      navigate("/complete");
+      if (!skipValidation) {
+        localStorage.setItem(
+          "lastBasicDiagnosisDate",
+          new Date().toISOString()
+        );
+      }
+
+      navigate("/complete", {
+        replace: true,
+      });
+
       return;
     }
 
     setStepIndex((current) => current + 1);
-    setError("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  } catch (requestError) {
+    setError(
+      requestError.message ||
+        "답변을 저장하지 못했습니다. 다시 시도해 주세요."
+    );
+  } finally {
+    setIsSaving(false);
   }
+}
 
   return (
     <main className="question-page">
@@ -290,14 +356,16 @@ function QuestionPage() {
         <button
           className="question-next-button"
           type="button"
+          disabled={isSaving}
           onClick={() => moveToNextStep(false)}
         >
-          다음
+          {isSaving ? "저장 중입니다..." : "다음"}
         </button>
 
         <button
           className="question-skip-button"
           type="button"
+          disabled={isSaving}
           onClick={() => moveToNextStep(true)}
         >
           나중에 설정하기 건너뛰기

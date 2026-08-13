@@ -1,4 +1,9 @@
 import { useNavigate } from "react-router-dom";
+
+import backgroundHeart from "../assets/auth/auth-background-heart.svg";
+import backgroundDrop from "../assets/auth/auth-background-drop.svg";
+import backgroundPulse from "../assets/auth/auth-background-pulse.svg";
+
 import "./StartPage.css";
 
 function StartPage() {
@@ -7,22 +12,33 @@ function StartPage() {
   return (
     <main className="start-page">
       <section className="start-container">
-        <div className="start-heart" aria-hidden="true" />
-        <div className="start-leaf" aria-hidden="true" />
-
-        <svg
-          className="start-pulse"
-          viewBox="0 0 320 150"
+        <img
+          className="start-background-image start-background-heart"
+          src={backgroundHeart}
+          alt=""
           aria-hidden="true"
-        >
-          <polyline points="0,90 62,98 105,25 125,115 155,118 185,65 205,125 250,130 280,65 320,75" />
-        </svg>
+        />
+
+        <img
+          className="start-background-image start-background-drop"
+          src={backgroundDrop}
+          alt=""
+          aria-hidden="true"
+        />
+
+        <img
+          className="start-background-image start-background-pulse"
+          src={backgroundPulse}
+          alt=""
+          aria-hidden="true"
+        />
 
         <div className="start-brand">
           <h1>Not Today</h1>
 
           <p>
-            오늘의 컨디션에 맞는 <strong>웰니스</strong>를 추천합니다.
+            오늘의 컨디션에 맞는{" "}
+            <strong>웰니스</strong>를 추천합니다.
           </p>
         </div>
 

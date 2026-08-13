@@ -1,54 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import "./DiagnosisPage.css";
 
-function HomeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 10.5 12 3l9 7.5" />
-      <path d="M5.5 9.5V21h13V9.5" />
-      <path d="M9.5 21v-6h5v6" />
-    </svg>
-  );
-}
 
-function DiagnosisNavIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="5" y="4" width="14" height="17" rx="2" />
-      <path d="M9 3h6v3H9z" />
-      <path d="M8.5 10h7M8.5 14h7M8.5 18h4" />
-    </svg>
-  );
-}
-
-function RouteIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 21V10" />
-      <path d="M12 14c-4.5 0-7-2.8-7-7 4.5 0 7 2.8 7 7Z" />
-      <path d="M12 11c0-4.5 2.8-7 7-7 0 4.5-2.8 7-7 7Z" />
-    </svg>
-  );
-}
-
-function ReportIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 20v-8h3v8H5Z" />
-      <path d="M10.5 20V5h3v15h-3Z" />
-      <path d="M16 20V9h3v11h-3Z" />
-    </svg>
-  );
-}
-
-function MyIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4.5 21c.6-4 3.2-6.5 7.5-6.5s6.9 2.5 7.5 6.5" />
-    </svg>
-  );
-}
 
 function DailyDiagnosisIcon() {
   return (
@@ -91,28 +44,28 @@ function QuestionsIcon() {
 const NAV_ITEMS = [
   {
     label: "홈",
+    icon: "/icons/home-01.svg",
     path: "/main",
-    Icon: HomeIcon,
   },
   {
     label: "진단",
+    icon: "/icons/note.svg",
     path: "/diagnosis",
-    Icon: DiagnosisNavIcon,
   },
   {
     label: "루트",
+    icon: "/icons/plant-04.svg",
     path: "/route",
-    Icon: RouteIcon,
   },
   {
     label: "리포트",
+    icon: "/icons/align-bottom.svg",
     path: "/report",
-    Icon: ReportIcon,
   },
   {
     label: "마이",
+    icon: "/icons/user-02.svg",
     path: "/my",
-    Icon: MyIcon,
   },
 ];
 
@@ -159,26 +112,31 @@ function getRemainingDays(dateValue) {
 export function BottomNavigation({ navigate }) {
   return (
     <nav
-      className="diagnosis-bottom-nav"
+      className="diagnosis-bottom-navigation"
       aria-label="하단 메뉴"
     >
-      {NAV_ITEMS.map(({ label, path, Icon }) => {
-        const active = label === "진단";
+      {NAV_ITEMS.map((item) => {
+        const active = item.path === "/diagnosis";
 
         return (
           <button
-            key={label}
-            className={active ? "active" : ""}
+            key={item.label}
+            className={
+              active
+                ? "diagnosis-nav-item active"
+                : "diagnosis-nav-item"
+            }
             type="button"
             aria-current={active ? "page" : undefined}
-            onClick={() => {
-              if (path) {
-                navigate(path);
-              }
-            }}
+            onClick={() => navigate(item.path)}
           >
-            <Icon />
-            <span>{label}</span>
+            <img
+              src={item.icon}
+              alt=""
+              aria-hidden="true"
+            />
+
+            <span>{item.label}</span>
           </button>
         );
       })}
@@ -197,23 +155,9 @@ export default function DiagnosisPage() {
     lastDiagnosisDate
   );
 
-  return (
-    <main className="diagnosis-page">
-      <span
-        className="diagnosis-bg-circle"
-        aria-hidden="true"
-      />
-
-      <span
-        className="diagnosis-bg-wave"
-        aria-hidden="true"
-      />
-
-      <span
-        className="diagnosis-bg-pulse"
-        aria-hidden="true"
-      />
-
+return (
+  <main className="diagnosis-screen">
+    <div className="diagnosis-page">
       <section className="diagnosis-content">
         <p className="diagnosis-brand">
           Not Today
@@ -327,6 +271,7 @@ export default function DiagnosisPage() {
       </section>
 
       <BottomNavigation navigate={navigate} />
-    </main>
+    </div>
+  </main>
   );
 }
