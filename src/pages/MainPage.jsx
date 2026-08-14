@@ -392,14 +392,6 @@ function MainPage() {
     <main className="main-screen">
       <div className="main-page">
         <div className="main-page-content">
-          {homeError && (
-  <p
-    className="main-home-error"
-    role="alert"
-  >
-    {homeError}
-  </p>
-)}
           <header className="main-brand">
             <h1>Not Today</h1>
           </header>
@@ -519,7 +511,7 @@ function MainPage() {
       </button>
     </section>
   )}
-  
+
         </div>
 
         <BottomNavigation navigate={navigate} />
