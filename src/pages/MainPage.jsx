@@ -519,56 +519,7 @@ function MainPage() {
       </button>
     </section>
   )}
-
-          <section className="main-ai-message">
-            <span
-              className="main-quote main-quote-left"
-              aria-hidden="true"
-            >
-              “
-            </span>
-
-            <p>{energyMessage}</p>
-
-            <span
-              className="main-quote main-quote-right"
-              aria-hidden="true"
-            >
-              ”
-            </span>
-          </section>
-
-          <section className="main-recommend-card">
-            <div className="main-recommend-sections">
-              {recommendationSections.map(
-                (section) => (
-                  <RecommendationSection
-                    key={section.type}
-                    type={section.type}
-                    title={section.title}
-                    description={
-                      section.description
-                    }
-                    items={section.items}
-                  />
-                )
-              )}
-            </div>
-
-            <footer className="main-recommend-footer">
-              <p>
-                응답하신 {answeredCount}개 항목을
-                바탕으로 추천했어요.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => navigate("/route")}
-              >
-                루트 보기
-              </button>
-            </footer>
-          </section>
+  
         </div>
 
         <BottomNavigation navigate={navigate} />
