@@ -7,7 +7,7 @@ import energyLevel2 from "../assets/characters/energy-40.png";
 import energyLevel3 from "../assets/characters/energy-60.png";
 import energyLevel4 from "../assets/characters/energy-80.png";
 import energyLevel5 from "../assets/characters/energy-100.png";
-
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 const NAV_ITEMS = [
   {
     label: "홈",
@@ -239,8 +239,6 @@ function MainPage() {
         });
         return;
       }
-      const API_BASE_URL =
-        import.meta.env.VITE_API_BASE_URL;
 
       if (!API_BASE_URL) {
         throw new Error(

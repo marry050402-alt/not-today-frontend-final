@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./LoginPage.css";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -35,9 +36,6 @@ function LoginPage() {
   setErrorMessage("");
 
   try {
-    const API_BASE_URL =
-      import.meta.env.VITE_API_BASE_URL ||
-      `${API_BASE_URL}/api/v1/auth/login`
 
     const response = await fetch(
       `${API_BASE_URL}/api/v1/auth/login`,
