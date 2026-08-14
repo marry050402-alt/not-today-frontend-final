@@ -124,47 +124,121 @@ function QuestionPage() {
   const [answers, setAnswers] = useState({});
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [savedResults, setSavedResults] =
+  useState({});
 
   const step = STEPS[stepIndex];
 
-  function selectAnswer(question, value) {
-    setError("");
+  async function selectAnswer(question, value) {
+  if (isSaving) return;
 
-    setAnswers((current) => {
-      if (question.type === "single") {
-        return {
-          ...current,
-          [question.code]: value,
-        };
-      }
+  setError("");
 
-      const selectedValues = current[question.code] || [];
+  const previousAnswer = answers[question.code];
 
-      if (value === "NONE") {
-        return {
-          ...current,
-          [question.code]: selectedValues.includes("NONE")
-            ? []
-            : ["NONE"],
-        };
-      }
+  let nextAnswer = value;
 
-      const valuesWithoutNone = selectedValues.filter(
-        (selectedValue) => selectedValue !== "NONE"
-      );
+  if (question.type === "multiple") {
+    const selectedValues = Array.isArray(
+      previousAnswer
+    )
+      ? previousAnswer
+      : [];
 
-      const nextValues = valuesWithoutNone.includes(value)
+    if (value === "NONE") {
+      nextAnswer = selectedValues.includes("NONE")
+        ? []
+        : ["NONE"];
+    } else {
+      const valuesWithoutNone =
+        selectedValues.filter(
+          (selectedValue) =>
+            selectedValue !== "NONE"
+        );
+
+      nextAnswer = valuesWithoutNone.includes(value)
         ? valuesWithoutNone.filter(
-            (selectedValue) => selectedValue !== value
+            (selectedValue) =>
+              selectedValue !== value
           )
         : [...valuesWithoutNone, value];
-
-      return {
-        ...current,
-        [question.code]: nextValues,
-      };
-    });
+    }
   }
+
+  setAnswers((current) => ({
+    ...current,
+    [question.code]: nextAnswer,
+  }));
+
+  setIsSaving(true);
+
+  try {
+    let savedResult = null;
+
+    if (
+      question.type === "multiple" &&
+      nextAnswer.length === 0
+    ) {
+      savedResult = await saveQuestionAnswer({
+        questionCode: question.code,
+        answerValue: null,
+        answerValues: null,
+        skipped: true,
+      });
+    } else if (question.type === "multiple") {
+      savedResult = await saveQuestionAnswer({
+        questionCode: question.code,
+        answerValue: null,
+        answerValues: nextAnswer,
+        skipped: false,
+      });
+    } else {
+      savedResult = await saveQuestionAnswer({
+        questionCode: question.code,
+        answerValue: nextAnswer,
+        answerValues: null,
+        skipped: false,
+      });
+    }
+
+    setSavedResults((current) => ({
+      ...current,
+      [question.code]: savedResult,
+    }));
+
+    const nextAnswers = {
+      ...answers,
+      [question.code]: nextAnswer,
+    };
+
+    localStorage.setItem(
+      "onboardingAnswers",
+      JSON.stringify(nextAnswers)
+    );
+  } catch (requestError) {
+    setAnswers((current) => {
+      const restoredAnswers = {
+        ...current,
+      };
+
+      if (previousAnswer === undefined) {
+        delete restoredAnswers[question.code];
+      } else {
+        restoredAnswers[question.code] =
+          previousAnswer;
+      }
+
+      return restoredAnswers;
+    });
+
+    setError(
+      requestError.message ||
+        "답변을 저장하지 못했습니다. 다시 선택해 주세요."
+    );
+  } finally {
+    setIsSaving(false);
+  }
+}
 
   function isSelected(question, value) {
     const answer = answers[question.code];
@@ -327,6 +401,7 @@ function QuestionPage() {
                     <button
                       key={option.value}
                       type="button"
+                      disabled={isSaving}
                       className={
                         selected
                           ? "question-option selected"
@@ -359,7 +434,7 @@ function QuestionPage() {
           disabled={isSaving}
           onClick={() => moveToNextStep(false)}
         >
-          {isSaving ? "저장 중입니다..." : "다음"}
+          {isSaving ? "처리 중입니다..." : "다음"}
         </button>
 
         <button

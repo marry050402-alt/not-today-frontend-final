@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState,} from "react";
+import {useEffect,useState,} from "react";
 import { useNavigate } from "react-router-dom";
 import "./MainPage.css";
 
@@ -7,18 +7,6 @@ import energyLevel2 from "../assets/route/energy-level-2.png";
 import energyLevel3 from "../assets/route/energy-level-3.png";
 import energyLevel4 from "../assets/route/energy-level-4.png";
 import energyLevel5 from "../assets/route/energy-level-5.png";
-
-const DEFAULT_TODAY_ITEMS = [
-  "가벼운 스트레칭",
-  "물 1L 마시기",
-  "12시 이전 취침",
-];
-
-const DEFAULT_NOT_TODAY_ITEMS = [
-  "고강도 운동",
-  "각질 제거",
-  "새로운 화장품 테스트",
-];
 
 const NAV_ITEMS = [
   {
@@ -223,7 +211,8 @@ function MainPage() {
   const [homeError, setHomeError] =
     useState("");
 
-  const diagnosisResult = useMemo(() => {
+  const [diagnosisResult, setDiagnosisResult] =
+  useState(() => {
     try {
       const savedResult = localStorage.getItem(
         "dailyDiagnosisResult"
@@ -232,15 +221,10 @@ function MainPage() {
       return savedResult
         ? JSON.parse(savedResult)
         : null;
-    } catch (error) {
-      console.error(
-        "진단 결과를 불러오지 못했습니다.",
-        error
-      );
-
+    } catch {
       return null;
     }
-  }, []);
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -255,10 +239,14 @@ function MainPage() {
         });
         return;
       }
-
       const API_BASE_URL =
-        import.meta.env.VITE_API_BASE_URL ||
-        "http://localhost:8080";
+        import.meta.env.VITE_API_BASE_URL;
+
+      if (!API_BASE_URL) {
+        throw new Error(
+          "백엔드 서버 주소가 설정되지 않았습니다."
+        );
+      }
 
       try {
         const response = await fetch(
@@ -297,6 +285,14 @@ function MainPage() {
 
         if (!cancelled) {
           setHomeSummary(data);
+
+          if (data.dailyDiagnosisReady === true) {
+            setDiagnosisResult(null);
+
+            localStorage.removeItem(
+              "dailyDiagnosisResult"
+            );
+          }
         }
       } catch (error) {
         if (!cancelled) {
@@ -316,30 +312,26 @@ function MainPage() {
   }, [navigate]);
 
   const energyScore = Math.min(
-    100,
-    Math.max(
-      0,
-      Number(
-        diagnosisResult?.energyScore ??
-          diagnosisResult?.score ??
-          40
-      ) || 40
-    )
-  );
+  100,
+  Math.max(
+    0,
+    Number(diagnosisResult?.energyScore ?? 0)
+  )
+);
 
   const todayItems = normalizeList(
-    diagnosisResult?.todos ??
-      diagnosisResult?.todayItems ??
-      diagnosisResult?.recommendations,
-    DEFAULT_TODAY_ITEMS
-  );
+  diagnosisResult?.todos ??
+    diagnosisResult?.todayItems ??
+    diagnosisResult?.recommendations,
+  []
+);
 
   const notTodayItems = normalizeList(
-    diagnosisResult?.avoidances ??
-      diagnosisResult?.notTodayItems ??
-      diagnosisResult?.warnings,
-    DEFAULT_NOT_TODAY_ITEMS
-  );
+  diagnosisResult?.avoidances ??
+    diagnosisResult?.notTodayItems ??
+    diagnosisResult?.warnings,
+  []
+);
 
   const showNotTodayFirst =
     notTodayItems.length > todayItems.length ||
@@ -390,6 +382,12 @@ function MainPage() {
   diagnosisResult?.answeredCount ??
   0;
 
+  const needsDailyDiagnosis =
+  homeSummary?.dailyDiagnosisReady === true;
+
+  const isHomeLoading =
+    homeSummary === null && !homeError;
+
   return (
     <main className="main-screen">
       <div className="main-page">
@@ -406,34 +404,121 @@ function MainPage() {
             <h1>Not Today</h1>
           </header>
 
-          <section className="main-energy-section">
-            <div className="main-energy-heading">
-              <img
-                src="/icons/battery-eco-charging.svg"
-                alt=""
-                aria-hidden="true"
+          {isHomeLoading ? (
+  <section className="main-diagnosis-required">
+    <p>홈 정보를 불러오고 있습니다.</p>
+  </section>
+) : needsDailyDiagnosis ? (
+  <section className="main-diagnosis-required">
+    <h2>오늘의 진단이 필요합니다.</h2>
+
+    <p>
+      오늘의 상태를 알려주시면
+      <br />
+      필요한 관리만 추천해 드립니다.
+    </p>
+
+    <button
+      type="button"
+      onClick={() => navigate("/daily-check")}
+    >
+      오늘의 진단 시작하기
+    </button>
+  </section>
+) : diagnosisResult ? (
+  <>
+    <section className="main-energy-section">
+      <div className="main-energy-heading">
+        <img
+          src="/icons/battery-eco-charging.svg"
+          alt=""
+          aria-hidden="true"
+        />
+
+        <span>오늘의 에너지</span>
+      </div>
+
+      <div className="main-energy-result">
+        <div className="main-energy-score">
+          <p>오늘 나의 에너지는</p>
+
+          <strong>
+            {energyScore}
+            <span>%</span>
+          </strong>
+        </div>
+
+        <img
+          className="main-energy-character"
+          src={energyCharacter}
+          alt={`오늘의 에너지 ${energyScore}% 캐릭터`}
+        />
+      </div>
+    </section>
+
+    <section className="main-ai-message">
+      <span
+        className="main-quote main-quote-left"
+        aria-hidden="true"
+      >
+        “
+      </span>
+
+      <p>{energyMessage}</p>
+
+      <span
+        className="main-quote main-quote-right"
+        aria-hidden="true"
+      >
+        ”
+      </span>
+    </section>
+
+    <section className="main-recommend-card">
+      <div className="main-recommend-sections">
+          {recommendationSections.map(
+            (section) => (
+              <RecommendationSection
+                key={section.type}
+                type={section.type}
+                title={section.title}
+                description={section.description}
+                items={section.items}
               />
+            )
+          )}
+        </div>
 
-              <span>오늘의 에너지</span>
-            </div>
+        <footer className="main-recommend-footer">
+          <p>
+            응답하신 {answeredCount}개 항목을
+            바탕으로 추천했습니다.
+          </p>
 
-            <div className="main-energy-result">
-              <div className="main-energy-score">
-                <p>오늘 나의 에너지는</p>
+          <button
+            type="button"
+            onClick={() => navigate("/route")}
+          >
+            루트 보기
+          </button>
+        </footer>
+      </section>
+    </>
+  ) : (
+    <section className="main-diagnosis-required">
+      <p>
+        오늘의 진단 결과를 불러오지
+        못했습니다.
+      </p>
 
-                <strong>
-                  {energyScore}
-                  <span>%</span>
-                </strong>
-              </div>
-
-              <img
-                className="main-energy-character"
-                src={energyCharacter}
-                alt={`오늘의 에너지 ${energyScore}% 캐릭터`}
-              />
-            </div>
-          </section>
+      <button
+        type="button"
+        onClick={() => navigate("/route")}
+      >
+        진단 결과 다시 불러오기
+      </button>
+    </section>
+  )}
 
           <section className="main-ai-message">
             <span

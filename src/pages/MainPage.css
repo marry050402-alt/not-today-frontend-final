@@ -440,6 +440,43 @@ button {
   opacity: 0.7;
 }
 
+.main-diagnosis-required {
+  display: flex;
+  min-height: 430px;
+  padding: 40px 20px;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  color: #316452;
+  text-align: center;
+}
+
+.main-diagnosis-required h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.main-diagnosis-required p {
+  margin: 12px 0 22px;
+  color: #585858;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.main-diagnosis-required button {
+  width: 100%;
+  max-width: 280px;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: #316c58;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (max-width: 360px) {
   .main-page-content {
     padding-right: 17px;

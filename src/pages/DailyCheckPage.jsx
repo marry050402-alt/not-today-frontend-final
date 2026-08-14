@@ -72,18 +72,11 @@ const DIFFICULTY_OPTIONS = [
   ["OTHER", "기타"],
 ];
 
-const FATIGUE_VALUES = {
-  VERY_HIGH: "1",
-  HIGH: "2",
-  NORMAL: "3",
-  LOW: "4",
-  VERY_LOW: "5",
-};
-
 function ChoiceButton({
   value,
   label,
   selected,
+  disabled,
   onClick,
 }) {
   return (
@@ -93,6 +86,7 @@ function ChoiceButton({
         selected ? "selected" : ""
       }`}
       aria-pressed={selected}
+      disabled={disabled}
       onClick={() => onClick(value)}
     >
       {label}
@@ -134,62 +128,156 @@ function LoadingScreen() {
   );
 }
 
-function withTimeout(
-  promise,
-  milliseconds,
-  message
-) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => {
-      window.setTimeout(() => {
-        reject(new Error(message));
-      }, milliseconds);
-    }),
-  ]);
-}
 
 export default function DailyCheckPage() {
   const navigate = useNavigate();
 
-  const [energy, setEnergy] = useState("NORMAL");
+  const [energy, setEnergy] = useState("");
   const [sleep, setSleep] = useState(9);
-  const [skin, setSkin] = useState("GOOD");
+  const [skin, setSkin] = useState("");
   const [availableTime, setAvailableTime] =
-  useState("ONE_HOUR_PLUS");
+    useState("");
 
-  const [plannedCare, setPlannedCare] = useState([
-    "WORKOUT",
-  ]);
+  const [plannedCare, setPlannedCare] =
+    useState([]);
 
-  const [difficulty, setDifficulty] = useState("");
+  const [difficulty, setDifficulty] =
+    useState("");
 
-  const [analyzing, setAnalyzing] = useState(false);
+  const [savedResults, setSavedResults] =
+    useState({});
+
+  const [savingCode, setSavingCode] =
+    useState("");
+
+  const [analyzing, setAnalyzing] =
+    useState(false);
+
   const [error, setError] = useState("");
 
-  function togglePlannedCare(value) {
-    setPlannedCare((current) =>
-      current.includes(value)
-        ? current.filter((item) => item !== value)
-        : [...current, value]
+async function saveSingleAnswer(
+  questionCode,
+  value,
+  updateState
+) {
+  if (savingCode || analyzing) return;
+
+  setSavingCode(questionCode);
+  setError("");
+
+  try {
+    const savedResult =
+      await saveQuestionAnswer({
+        questionCode,
+        answerValue: value,
+        answerValues: null,
+        skipped: false,
+      });
+
+    updateState(value);
+
+    setSavedResults((current) => ({
+      ...current,
+      [questionCode]: savedResult,
+    }));
+  } catch (requestError) {
+    setError(
+      requestError.message ||
+        "답변을 저장하지 못했습니다. 다시 선택해 주세요."
     );
-
-    setError("");
+  } finally {
+    setSavingCode("");
   }
+}
 
-  function selectDifficulty(value) {
-    setDifficulty(value);
-    setError("");
+async function saveSleepAnswer(value) {
+  await saveSingleAnswer(
+    "LAST_NIGHT_SLEEP",
+    String(value),
+    () => {
+      setSleep(value);
+    }
+  );
+}
+
+async function togglePlannedCare(value) {
+  if (savingCode || analyzing) return;
+
+  const nextValues = plannedCare.includes(value)
+    ? plannedCare.filter(
+        (item) => item !== value
+      )
+    : [...plannedCare, value];
+
+  setSavingCode("TODAY_PLANNED_CARE");
+  setError("");
+
+  try {
+    const savedResult =
+      nextValues.length > 0
+        ? await saveQuestionAnswer({
+            questionCode:
+              "TODAY_PLANNED_CARE",
+            answerValue: null,
+            answerValues: nextValues,
+            skipped: false,
+          })
+        : await saveQuestionAnswer({
+            questionCode:
+              "TODAY_PLANNED_CARE",
+            answerValue: null,
+            answerValues: null,
+            skipped: true,
+          });
+
+    setPlannedCare(nextValues);
+
+    setSavedResults((current) => ({
+      ...current,
+      TODAY_PLANNED_CARE: savedResult,
+    }));
+  } catch (requestError) {
+    setError(
+      requestError.message ||
+        "관리 항목을 저장하지 못했습니다. 다시 선택해 주세요."
+    );
+  } finally {
+    setSavingCode("");
   }
+}
+
+async function selectDifficulty(value) {
+  await saveSingleAnswer(
+    "HARDEST_MOMENT",
+    value,
+    setDifficulty
+  );
+}
 
   async function analyze() {
-  if (
-    !energy ||
-    !skin ||
-    !availableTime ||
-    plannedCare.length === 0 ||
-    !difficulty
-  ) {
+  if (savingCode || analyzing) return;
+
+  const requiredQuestionCodes = [
+    "TODAY_ENERGY",
+    "LAST_NIGHT_SLEEP",
+    "SKIN_STATUS",
+    "CARE_AVAILABLE_TIME",
+    "TODAY_PLANNED_CARE",
+    "HARDEST_MOMENT",
+  ];
+
+  const hasMissingAnswer =
+  requiredQuestionCodes.some(
+    (questionCode) =>
+      !savedResults[questionCode]
+  ) ||
+  !energy ||
+  !skin ||
+  !availableTime ||
+  plannedCare.length === 0 ||
+  !difficulty;
+
+  if (hasMissingAnswer) {
     setError(
       "모든 문항에 답변하신 후 분석을 진행해 주세요."
     );
@@ -199,66 +287,7 @@ export default function DailyCheckPage() {
   setAnalyzing(true);
   setError("");
 
-  try {
-    const minimumLoadingTime = new Promise(
-      (resolve) => {
-        window.setTimeout(resolve, 1800);
-      }
-    );
-
-    const requests = [
-      saveQuestionAnswer({
-        questionCode: "TODAY_ENERGY",
-        answerValue: energy,
-        answerValues: null,
-        skipped: false,
-      }),
-
-      saveQuestionAnswer({
-        questionCode: "LAST_NIGHT_SLEEP",
-        answerValue: String(sleep),
-        answerValues: null,
-        skipped: false,
-      }),
-
-      saveQuestionAnswer({
-        questionCode: "SKIN_STATUS",
-        answerValue: skin,
-        answerValues: null,
-        skipped: false,
-      }),
-
-      saveQuestionAnswer({
-        questionCode: "CARE_AVAILABLE_TIME",
-        answerValue: availableTime,
-        answerValues: null,
-        skipped: false,
-      }),
-
-      saveQuestionAnswer({
-        questionCode: "TODAY_PLANNED_CARE",
-        answerValue: null,
-        answerValues: plannedCare,
-        skipped: false,
-      }),
-
-      saveQuestionAnswer({
-        questionCode: "HARDEST_MOMENT",
-        answerValue: difficulty,
-        answerValues: null,
-        skipped: false,
-      }),
-    ];
-
-    await Promise.all([
-      withTimeout(
-        Promise.all(requests),
-        15000,
-        "답변 저장 시간이 초과되었습니다. 백엔드 서버를 확인해 주세요."
-      ),
-      minimumLoadingTime,
-    ]);
-
+  window.setTimeout(() => {
     navigate("/route", {
       replace: true,
       state: {
@@ -267,19 +296,7 @@ export default function DailyCheckPage() {
         difficulty,
       },
     });
-  } catch (requestError) {
-    console.error(
-      "오늘의 진단을 완료하지 못했습니다.",
-      requestError
-    );
-
-    setAnalyzing(false);
-
-    setError(
-      requestError.message ||
-        "진단을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요."
-    );
-  }
+  }, 1000);
 }
 
   if (analyzing) {
@@ -318,15 +335,19 @@ export default function DailyCheckPage() {
                   <button
                     key={value}
                     type="button"
+                    disabled={Boolean(savingCode) || analyzing}
                     className={`energy-option ${
                       selected ? "selected" : ""
                     }`}
                     aria-pressed={selected}
                     aria-label={`오늘의 에너지: ${label}`}
-                    onClick={() => {
-                      setEnergy(value);
-                      setError("");
-                    }}
+                    onClick={() => 
+                      saveSingleAnswer(
+                        "TODAY_ENERGY",
+                        value,
+                        setEnergy
+                      )
+                    }
                   >
                     <img
                       className="energy-option-icon"
@@ -335,6 +356,7 @@ export default function DailyCheckPage() {
                           ? selectedIcon
                           : icon
                       }
+                        alt=""
                         aria-hidden="true"
                     />
 
@@ -362,17 +384,28 @@ export default function DailyCheckPage() {
           </div>
 
           <input
-            type="range"
-            min="0"
-            max="12"
-            step="0.5"
-            value={sleep}
-            aria-label="어젯밤 수면 시간"
-            onChange={(event) => {
-              setSleep(Number(event.target.value));
-              setError("");
-            }}
-          />
+  type="range"
+  min="0"
+  max="12"
+  step="0.5"
+  value={sleep}
+  disabled={Boolean(savingCode) || analyzing}
+  aria-label="어젯밤 수면 시간"
+  onChange={(event) => {
+    setSleep(Number(event.target.value));
+    setError("");
+  }}
+  onPointerUp={(event) =>
+    saveSleepAnswer(
+      Number(event.currentTarget.value)
+    )
+  }
+  onKeyUp={(event) =>
+    saveSleepAnswer(
+      Number(event.currentTarget.value)
+    )
+  }
+/>
 
           <div className="sleep-range-labels">
             <span>0</span>
@@ -395,10 +428,14 @@ export default function DailyCheckPage() {
                 value={value}
                 label={label}
                 selected={skin === value}
-                onClick={(selectedValue) => {
-                  setSkin(selectedValue);
-                  setError("");
-                }}
+                disabled={Boolean(savingCode) || analyzing}
+                onClick={(selectedValue) =>
+                  saveSingleAnswer(
+                    "SKIN_STATUS",
+                    selectedValue,
+                    setSkin
+                  )
+                }
               />
             ))}
           </div>
@@ -417,10 +454,14 @@ export default function DailyCheckPage() {
                 value={value}
                 label={label}
                 selected={availableTime === value}
-                onClick={(selectedValue) => {
-                  setAvailableTime(selectedValue);
-                  setError("");
-                }}
+                disabled={Boolean(savingCode) || analyzing}
+                onClick={(selectedValue) =>
+                  saveSingleAnswer(
+                    "CARE_AVAILABLE_TIME",
+                    selectedValue,
+                    setAvailableTime
+                  )
+                }
               />
             ))}
           </div>
@@ -441,6 +482,7 @@ export default function DailyCheckPage() {
                 selected={plannedCare.includes(
                   value
                 )}
+                disabled={Boolean(savingCode) || analyzing}
                 onClick={togglePlannedCare}
               />
             ))}
@@ -461,6 +503,7 @@ export default function DailyCheckPage() {
                   value={value}
                   label={label}
                   selected={difficulty === value}
+                  disabled={Boolean(savingCode) || analyzing}
                   onClick={selectDifficulty}
                 />
               )
@@ -478,13 +521,19 @@ export default function DailyCheckPage() {
         )}
 
         <button
-          className="daily-analyze-button"
-          type="button"
-          disabled={analyzing}
-          onClick={analyze}
-        >
-          AI 분석하기
-        </button>
+            className="daily-analyze-button"
+            type="button"
+            disabled={
+              analyzing || Boolean(savingCode)
+            }
+            onClick={analyze}
+          >
+            {savingCode
+              ? "답변을 저장하고 있습니다..."
+              : analyzing
+                ? "분석 화면으로 이동하고 있습니다..."
+                : "AI 분석하기"}
+          </button>
       </section>
 
       <BottomNavigation navigate={navigate} />
