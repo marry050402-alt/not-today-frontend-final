@@ -2,11 +2,11 @@ import {useEffect,useState,} from "react";
 import { useNavigate } from "react-router-dom";
 import "./MainPage.css";
 
-import energyLevel1 from "../assets/route/energy-level-1.png";
-import energyLevel2 from "../assets/route/energy-level-2.png";
-import energyLevel3 from "../assets/route/energy-level-3.png";
-import energyLevel4 from "../assets/route/energy-level-4.png";
-import energyLevel5 from "../assets/route/energy-level-5.png";
+import energyLevel1 from "../assets/characters/energy-20.png";
+import energyLevel2 from "../assets/characters/energy-40.png";
+import energyLevel3 from "../assets/characters/energy-60.png";
+import energyLevel4 from "../assets/characters/energy-80.png";
+import energyLevel5 from "../assets/characters/energy-100.png";
 
 const NAV_ITEMS = [
   {
