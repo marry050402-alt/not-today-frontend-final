@@ -284,6 +284,16 @@ function MainPage() {
         }
 
         if (!cancelled) {
+          // 이번 주 주간 질문이 필요하면
+          // 주간 질문 화면으로 먼저 이동합니다.
+          if (data.weeklyDiagnosisReady === true) {
+            navigate("/question", {
+              replace: true,
+            });
+
+            return;
+          }
+
           setHomeSummary(data);
 
           if (data.dailyDiagnosisReady === true) {
