@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./SignupPage.css";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 function SignupPage() {
   const navigate = useNavigate();
@@ -106,7 +107,7 @@ function SignupPage() {
   try {
     const API_BASE_URL =
       import.meta.env.VITE_API_BASE_URL ||
-      "http://localhost:8080";
+      `${API_BASE_URL}/api/v1/auth/signup`
 
     const response = await fetch(
       `${API_BASE_URL}/api/v1/auth/signup`,
