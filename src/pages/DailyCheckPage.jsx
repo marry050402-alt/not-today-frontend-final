@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { saveQuestionAnswer } from "../api/diagnosis.js";
+import { analyzeDiagnosis, getQuestionAnswers, saveQuestionAnswer } from "../api/diagnosis.js";
 import { BottomNavigation } from "./DiagnosisPage.jsx";
 
 import veryLowIcon from "../assets/energy/frown.svg";
@@ -94,6 +94,19 @@ function ChoiceButton({
   );
 }
 
+function SkipQuestionButton({ skipped, disabled, onClick }) {
+  return (
+    <button
+      type="button"
+      className={`daily-skip-button ${skipped ? "selected" : ""}`}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {skipped ? "건너뛴 질문입니다" : "이 질문 건너뛰기"}
+    </button>
+  );
+}
+
 function LoadingScreen() {
   return (
     <main className="analysis-loading-page">
@@ -155,6 +168,55 @@ export default function DailyCheckPage() {
 
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    let active = true;
+
+    getQuestionAnswers("daily")
+      .then((data) => {
+        if (!active) return;
+
+        const restoredResults = {};
+        for (const answer of data?.answers || []) {
+          restoredResults[answer.questionCode] = answer;
+
+          if (answer.skipped) continue;
+
+          switch (answer.questionCode) {
+            case "TODAY_ENERGY":
+              setEnergy(answer.answerValue || "");
+              break;
+            case "LAST_NIGHT_SLEEP":
+              setSleep(Number(answer.answerValue) || 0);
+              break;
+            case "SKIN_STATUS":
+              setSkin(answer.answerValue || "");
+              break;
+            case "CARE_AVAILABLE_TIME":
+              setAvailableTime(answer.answerValue || "");
+              break;
+            case "TODAY_PLANNED_CARE":
+              setPlannedCare(answer.answerValues || []);
+              break;
+            case "HARDEST_MOMENT":
+              setDifficulty(answer.answerValue || "");
+              break;
+            default:
+              break;
+          }
+        }
+        setSavedResults(restoredResults);
+      })
+      .catch((requestError) => {
+        if (active) {
+          setError(requestError.message || "저장된 오늘 답변을 불러오지 못했습니다.");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
 async function saveSingleAnswer(
   questionCode,
   value,
@@ -198,6 +260,32 @@ async function saveSleepAnswer(value) {
       setSleep(value);
     }
   );
+}
+
+async function skipQuestion(questionCode, resetState) {
+  if (savingCode || analyzing) return;
+
+  setSavingCode(questionCode);
+  setError("");
+
+  try {
+    const savedResult = await saveQuestionAnswer({
+      questionCode,
+      answerValue: null,
+      answerValues: null,
+      skipped: true,
+    });
+
+    resetState();
+    setSavedResults((current) => ({
+      ...current,
+      [questionCode]: savedResult,
+    }));
+  } catch (requestError) {
+    setError(requestError.message || "질문을 건너뛰지 못했습니다.");
+  } finally {
+    setSavingCode("");
+  }
 }
 
 async function togglePlannedCare(value) {
@@ -266,28 +354,38 @@ async function selectDifficulty(value) {
     "HARDEST_MOMENT",
   ];
 
-  const hasMissingAnswer =
-  requiredQuestionCodes.some(
-    (questionCode) =>
-      !savedResults[questionCode]
-  ) ||
-  !energy ||
-  !skin ||
-  !availableTime ||
-  plannedCare.length === 0 ||
-  !difficulty;
+  const hasMissingAnswer = requiredQuestionCodes.some(
+    (questionCode) => !Object.hasOwn(savedResults, questionCode)
+  );
 
   if (hasMissingAnswer) {
     setError(
-      "모든 문항에 답변하신 후 분석을 진행해 주세요."
+      "모든 문항에 답하거나 건너뛴 후 분석을 진행해 주세요."
     );
+    return;
+  }
+
+  const hasAnsweredQuestion = requiredQuestionCodes.some(
+    (questionCode) => savedResults[questionCode]?.skipped === false
+  );
+
+  if (!hasAnsweredQuestion) {
+    localStorage.removeItem("dailyDiagnosisResult");
+    navigate("/main", { replace: true });
     return;
   }
 
   setAnalyzing(true);
   setError("");
 
-  window.setTimeout(() => {
+  try {
+    const result = await analyzeDiagnosis();
+
+    localStorage.setItem(
+      "dailyDiagnosisResult",
+      JSON.stringify(result)
+    );
+
     navigate("/route", {
       replace: true,
       state: {
@@ -296,7 +394,13 @@ async function selectDifficulty(value) {
         difficulty,
       },
     });
-  }, 1000);
+  } catch (requestError) {
+    setAnalyzing(false);
+    setError(
+      requestError.message ||
+        "오늘의 진단을 분석하지 못했습니다. 다시 시도해 주세요."
+    );
+  }
 }
 
   if (analyzing) {
@@ -366,6 +470,11 @@ async function selectDifficulty(value) {
               }
             )}
           </div>
+          <SkipQuestionButton
+            skipped={savedResults.TODAY_ENERGY?.skipped === true}
+            disabled={Boolean(savingCode) || analyzing}
+            onClick={() => skipQuestion("TODAY_ENERGY", () => setEnergy(""))}
+          />
         </article>
 
         <article className="daily-question-card sleep-card">
@@ -414,6 +523,11 @@ async function selectDifficulty(value) {
             <span>9</span>
             <span>12+</span>
           </div>
+          <SkipQuestionButton
+            skipped={savedResults.LAST_NIGHT_SLEEP?.skipped === true}
+            disabled={Boolean(savingCode) || analyzing}
+            onClick={() => skipQuestion("LAST_NIGHT_SLEEP", () => setSleep(9))}
+          />
         </article>
 
         <article className="daily-question-card">
@@ -439,6 +553,11 @@ async function selectDifficulty(value) {
               />
             ))}
           </div>
+          <SkipQuestionButton
+            skipped={savedResults.SKIN_STATUS?.skipped === true}
+            disabled={Boolean(savingCode) || analyzing}
+            onClick={() => skipQuestion("SKIN_STATUS", () => setSkin(""))}
+          />
         </article>
 
         <article className="daily-question-card">
@@ -465,6 +584,11 @@ async function selectDifficulty(value) {
               />
             ))}
           </div>
+          <SkipQuestionButton
+            skipped={savedResults.CARE_AVAILABLE_TIME?.skipped === true}
+            disabled={Boolean(savingCode) || analyzing}
+            onClick={() => skipQuestion("CARE_AVAILABLE_TIME", () => setAvailableTime(""))}
+          />
         </article>
 
         <article className="daily-question-card">
@@ -487,6 +611,11 @@ async function selectDifficulty(value) {
               />
             ))}
           </div>
+          <SkipQuestionButton
+            skipped={savedResults.TODAY_PLANNED_CARE?.skipped === true}
+            disabled={Boolean(savingCode) || analyzing}
+            onClick={() => skipQuestion("TODAY_PLANNED_CARE", () => setPlannedCare([]))}
+          />
         </article>
 
         <article className="daily-question-card">
@@ -509,6 +638,11 @@ async function selectDifficulty(value) {
               )
             )}
           </div>
+          <SkipQuestionButton
+            skipped={savedResults.HARDEST_MOMENT?.skipped === true}
+            disabled={Boolean(savingCode) || analyzing}
+            onClick={() => skipQuestion("HARDEST_MOMENT", () => setDifficulty(""))}
+          />
         </article>
 
         {error && (

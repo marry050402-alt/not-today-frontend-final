@@ -7,14 +7,6 @@ import energyLevel3 from "../assets/route/energy-level-3.png";
 import energyLevel4 from "../assets/route/energy-level-4.png";
 import energyLevel5 from "../assets/route/energy-level-5.png";
 
-const REPORT_CHARACTER_IMAGES = {
-  1: energyLevel1,
-  2: energyLevel2,
-  3: energyLevel3,
-  4: energyLevel4,
-  5: energyLevel5,
-};
-
 function getReportCharacter(score) {
   const numericScore = Number(score);
 
@@ -525,6 +517,9 @@ function ReportPage() {
   const [errorMessage, setErrorMessage] =
     useState("");
 
+  const [refreshKey, setRefreshKey] =
+    useState(0);
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -547,6 +542,7 @@ function ReportPage() {
           `${API_BASE_URL}/api/v1/reports?period=${period}`,
           {
             method: "GET",
+            cache: "no-store",
             headers: {
               Authorization: `Bearer ${accessToken}`,
             },
@@ -606,7 +602,7 @@ function ReportPage() {
     return () => {
       controller.abort();
     };
-  }, [period, navigate]);
+  }, [period, refreshKey, navigate]);
 
   const displayReport = useMemo(() => {
   if (report?.locked) {
@@ -665,9 +661,7 @@ function ReportPage() {
                 aria-selected={
                   period === "WEEKLY"
                 }
-                onClick={() => {
-                  window.location.reload();
-                }}
+                onClick={() => changePeriod("WEEKLY")}
               >
                 주간
               </button>
@@ -711,13 +705,7 @@ function ReportPage() {
 
               <button
                 type="button"
-                onClick={() =>
-                  setPeriod((current) =>
-                    current === "WEEKLY"
-                      ? "MONTHLY"
-                      : "WEEKLY"
-                  )
-                }
+                onClick={() => setRefreshKey((current) => current + 1)}
               >
                 다시 불러오기
               </button>

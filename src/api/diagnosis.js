@@ -16,7 +16,7 @@ export async function saveQuestionAnswer(answer) {
     `${API_BASE_URL}/api/v1/diagnosis/answers`;
 
   // 사용자 ID는 JWT에서 확인하므로 요청 본문에서 제외합니다.
-  const { userId, ...answerWithoutUserId } = answer;
+  const { userId: _userId, ...answerWithoutUserId } = answer;
 
   const requestBody = {
     questionCode: answerWithoutUserId.questionCode,
@@ -83,4 +83,82 @@ export async function saveQuestionAnswer(answer) {
   }
 
   return responseData;
+}
+
+export async function getQuestionAnswers(scope = "daily") {
+  const accessToken = localStorage.getItem("accessToken");
+
+  if (!accessToken) {
+    throw new Error("로그인 정보가 없습니다. 다시 로그인해 주세요.");
+  }
+
+  const normalizedScope = scope === "weekly" ? "weekly" : "daily";
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/diagnosis/answers/${normalizedScope}`,
+    {
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(
+      data?.message || `저장된 ${normalizedScope === "weekly" ? "주간" : "일간"} 답변을 불러오지 못했습니다.`
+    );
+  }
+
+  return data;
+}
+
+async function requestAuthenticated(path, options = {}) {
+  const accessToken = localStorage.getItem("accessToken");
+
+  if (!accessToken) {
+    throw new Error("로그인 정보가 없습니다. 다시 로그인해 주세요.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    cache: "no-store",
+    headers: {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...options.headers,
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (response.status === 401) {
+    localStorage.removeItem("accessToken");
+    throw new Error("로그인이 만료되었습니다. 다시 로그인해 주세요.");
+  }
+
+  if (!response.ok) {
+    throw new Error(data?.message || "요청을 처리하지 못했습니다.");
+  }
+
+  return data;
+}
+
+export function analyzeDiagnosis() {
+  return requestAuthenticated("/api/v1/diagnosis/analysis", {
+    method: "POST",
+  });
+}
+
+export function getTodayAnalysis() {
+  return requestAuthenticated("/api/v1/diagnosis/analysis");
+}
+
+export function getHomeSummary() {
+  return requestAuthenticated("/api/v1/home/summary");
 }

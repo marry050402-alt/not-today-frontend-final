@@ -1,6 +1,6 @@
-import { saveQuestionAnswer } from "../api/diagnosis.js";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { getQuestionAnswers, saveQuestionAnswer } from "../api/diagnosis.js";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import "./QuestionPage.css";
 
 const frequencyOptions = [
@@ -119,15 +119,43 @@ const STEPS = [
 
 function QuestionPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextScreen = searchParams.get("next") || "complete";
 
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [savedResults, setSavedResults] =
-  useState({});
 
   const step = STEPS[stepIndex];
+
+  useEffect(() => {
+    let active = true;
+
+    getQuestionAnswers("weekly")
+      .then((data) => {
+        if (!active) return;
+
+        const restored = {};
+        for (const answer of data?.answers || []) {
+          if (answer.skipped) continue;
+          restored[answer.questionCode] =
+            answer.answerValues?.length > 0
+              ? answer.answerValues
+              : answer.answerValue;
+        }
+        setAnswers(restored);
+      })
+      .catch((requestError) => {
+        if (active) {
+          setError(requestError.message || "저장된 주간 답변을 불러오지 못했습니다.");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function selectAnswer(question, value) {
   if (isSaving) return;
@@ -173,38 +201,31 @@ function QuestionPage() {
   setIsSaving(true);
 
   try {
-    let savedResult = null;
-
     if (
       question.type === "multiple" &&
       nextAnswer.length === 0
     ) {
-      savedResult = await saveQuestionAnswer({
+      await saveQuestionAnswer({
         questionCode: question.code,
         answerValue: null,
         answerValues: null,
         skipped: true,
       });
     } else if (question.type === "multiple") {
-      savedResult = await saveQuestionAnswer({
+      await saveQuestionAnswer({
         questionCode: question.code,
         answerValue: null,
         answerValues: nextAnswer,
         skipped: false,
       });
     } else {
-      savedResult = await saveQuestionAnswer({
+      await saveQuestionAnswer({
         questionCode: question.code,
         answerValue: nextAnswer,
         answerValues: null,
         skipped: false,
       });
     }
-
-    setSavedResults((current) => ({
-      ...current,
-      [question.code]: savedResult,
-    }));
 
     const nextAnswers = {
       ...answers,
@@ -321,16 +342,19 @@ function QuestionPage() {
     );
 
     if (stepIndex === STEPS.length - 1) {
-      if (!skipValidation) {
-        localStorage.setItem(
-          "lastBasicDiagnosisDate",
-          new Date().toISOString()
-        );
-      }
+      localStorage.setItem(
+        "lastBasicDiagnosisDate",
+        new Date().toISOString()
+      );
 
-      navigate("/complete", {
-        replace: true,
-      });
+      const nextPath =
+        nextScreen === "daily"
+          ? "/daily-check"
+          : nextScreen === "main"
+            ? "/main"
+            : "/complete";
+
+      navigate(nextPath, { replace: true });
 
       return;
     }

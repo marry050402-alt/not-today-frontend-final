@@ -145,6 +145,23 @@ button {
   stroke-linejoin: round;
 }
 
+.diagnosis-icon-circle.completed {
+  background: #e4f7ef;
+}
+
+.diagnosis-icon-circle.completed img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+
+.diagnosis-error {
+  margin: 12px 0 0;
+  color: #c95048;
+  font-size: 12px;
+  text-align: center;
+}
+
 .diagnosis-card-copy {
   min-width: 0;
 }
@@ -402,4 +419,57 @@ button {
   .diagnosis-page {
     height: 100vh;
   }
+}
+
+/* 진단 카드에서 사용하는 실제 SVG 아이콘입니다. */
+.diagnosis-icon-circle .diagnosis-card-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+/* 주간 진단 아이콘의 피그마 크기를 맞춥니다. */
+.diagnosis-icon-circle .diagnosis-weekly-icon {
+  width: 33px;
+  height: 33px;
+}
+
+/* 진단 완료 후 에너지 수치입니다. */
+.diagnosis-energy-score {
+  display: block;
+  margin-top: 2px;
+  color: #171b19;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* 진단 완료 후 다시 진단하기 버튼입니다. */
+.daily-retry-button {
+  display: flex;
+  margin: 8px auto -3px;
+  padding: 2px 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: #316452;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.daily-retry-button span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.daily-retry-button:active {
+  opacity: 0.7;
+}
+
+/* 진단 완료 상태에서는 하단 버튼 공간을 확보합니다. */
+.daily-card:has(.daily-retry-button) {
+  padding-bottom: 10px;
 }

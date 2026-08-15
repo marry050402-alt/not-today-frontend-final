@@ -1,4 +1,6 @@
-const API_BASE_URL = "http://localhost:8080";
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:8080";
 const QUESTION_ANSWER_PATH = "/api/v1/question-answers";
 
 export async function saveQuestionAnswer({

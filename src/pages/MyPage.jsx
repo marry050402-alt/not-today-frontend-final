@@ -45,13 +45,6 @@ const NAV_ITEMS = [
   },
 ];
 
-const REMEMBERED_ITEMS = [
-  "평일에는 운동을 자주 하려 해요.",
-  "수면이 부족한 날이 많아요.",
-  "피부 컨디션을 중요하게 생각해요.",
-  "밤 11시 이후에 자기관리하는 편이에요.",
-];
-
 const MODAL_CONTENT = {
   premium: {
     title: (
@@ -328,6 +321,7 @@ function MyPage() {
   createdAt:
     localStorage.getItem("accountCreatedAt") ||
     null,
+  aiProfileComment: "",
 });
 
   const [loading, setLoading] = useState(true);
@@ -357,9 +351,10 @@ function MyPage() {
 
       try {
         const response = await fetch(
-          `${API_BASE_URL}/api/v1/home/summary`,
+          `${API_BASE_URL}/api/v1/profile/summary`,
           {
             method: "GET",
+            cache: "no-store",
             headers: {
               Authorization: `Bearer ${accessToken}`,
             },
@@ -398,11 +393,15 @@ function MyPage() {
     localStorage.getItem("nickname") ||
     current.nickname,
   subscriptionPlan:
+    data?.subscriptionPlan ||
     localStorage.getItem("subscriptionPlan") ||
     current.subscriptionPlan,
   createdAt:
+    data?.createdAt ||
     localStorage.getItem("accountCreatedAt") ||
     current.createdAt,
+  aiProfileComment:
+    data?.aiProfileComment || "",
 }));
       } catch (requestError) {
         if (
@@ -441,7 +440,22 @@ function MyPage() {
   const isPremium =
     profile.subscriptionPlan === "PREMIUM";
 
-  function logout() {
+  async function logout() {
+    const accessToken = localStorage.getItem("accessToken");
+
+    if (accessToken) {
+      try {
+        await fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+      } catch {
+        // 서버 연결이 끊겨도 기기에서는 로그아웃을 완료합니다.
+      }
+    }
+
     localStorage.removeItem("accessToken");
     localStorage.removeItem("userId");
     localStorage.removeItem("nickname");
@@ -449,32 +463,16 @@ function MyPage() {
     localStorage.removeItem("accountCreatedAt");
     localStorage.removeItem("dailyDiagnosisResult");
     localStorage.removeItem("lastBasicDiagnosisDate");
+    localStorage.removeItem("onboardingAnswers");
 
     navigate("/", {
       replace: true,
     });
   }
 
-  let profileComment = "";
-
-try {
-  const savedDiagnosisResult =
-    localStorage.getItem("dailyDiagnosisResult");
-
-  const parsedDiagnosisResult =
-    savedDiagnosisResult
-      ? JSON.parse(savedDiagnosisResult)
-      : null;
-
-  profileComment =
-    parsedDiagnosisResult?.profileComment || "";
-} catch {
-  profileComment = "";
-}
-
-const rememberedItems = profileComment
-  ? [profileComment, ...REMEMBERED_ITEMS.slice(0, 3)]
-  : REMEMBERED_ITEMS;
+const rememberedItems = profile.aiProfileComment
+  ? [profile.aiProfileComment]
+  : ["진단 기록이 쌓이면 AI가 나에게 맞는 관리 경향을 알려드려요."];
 
   return (
     <main className="my-page">

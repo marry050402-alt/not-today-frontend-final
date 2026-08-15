@@ -7,12 +7,10 @@ import energyLevel3 from "../assets/route/energy-level-3.png";
 import energyLevel4 from "../assets/route/energy-level-4.png";
 import energyLevel5 from "../assets/route/energy-level-5.png";
 import beautyRouteImage from "../assets/route/beauty-route.png";
+import energyBefore from "../assets/characters/energy-before.png";
+import { getTodayAnalysis } from "../api/diagnosis.js";
 
 import "./RoutePage.css";
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  "http://localhost:8080";
 
 const ENERGY_IMAGES = {
   VERY_LOW: energyLevel1,
@@ -21,38 +19,6 @@ const ENERGY_IMAGES = {
   HIGH: energyLevel4,
   VERY_HIGH: energyLevel5,
 };
-
-const FALLBACK_TODOS = [
-  {
-    title: "충분한 수분 섭취",
-    description: "몸의 순환과 집중력에 도움이 됩니다.",
-  },
-  {
-    title: "가벼운 휴식",
-    description: "짧은 휴식으로 컨디션을 회복해 보세요.",
-  },
-  {
-    title: "기본 보습 관리",
-    description: "피부 장벽 회복에 도움이 됩니다.",
-  },
-];
-
-const FALLBACK_AVOIDANCES = [
-  {
-    title: "고강도 운동",
-    description: "컨디션 회복 후 진행해도 충분합니다.",
-  },
-  {
-    title: "각질 제거",
-    description: "피부가 예민한 날입니다.",
-  },
-  {
-    title: "새로운 화장품 테스트",
-    description: "지금은 자극을 줄이는 게 좋습니다.",
-  },
-];
-
-
 
 function AiIcon() {
   return (
@@ -256,51 +222,26 @@ export default function RoutePage() {
       }
 
       try {
-        const response = await fetch(
-          `${API_BASE_URL}/api/v1/diagnosis/analysis`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        let data = null;
-
-        try {
-          data = await response.json();
-        } catch {
-          data = null;
-        }
-
-        if (response.status === 401) {
-            localStorage.removeItem("accessToken");
-
-            navigate("/login", {
-                replace: true,
-            });
-
-            return;
-        }
-
-        if (!response.ok) {
-          throw new Error(
-            data?.message ||
-              "분석 결과를 불러오지 못했습니다."
-          );
-        }
+        const data = await getTodayAnalysis();
 
         if (!cancelled) {
-        setAnalysis(data);
+          setAnalysis(data);
 
-        localStorage.setItem(
-            "dailyDiagnosisResult",
-            JSON.stringify(data)
-        );
+          if (data) {
+            localStorage.setItem(
+              "dailyDiagnosisResult",
+              JSON.stringify(data)
+            );
+          } else {
+            localStorage.removeItem("dailyDiagnosisResult");
+          }
         }
       } catch (requestError) {
+        if (requestError.message?.includes("로그인")) {
+          navigate("/login", { replace: true });
+          return;
+        }
+
         if (!cancelled) {
           setErrorMessage(
             requestError.message ||
@@ -326,38 +267,39 @@ export default function RoutePage() {
       ? analysis.todos
           .slice(0, 3)
           .map(normalizeRecommendation)
-      : FALLBACK_TODOS;
+      : [];
 
   const avoidances =
     analysis?.avoidances?.length > 0
       ? analysis.avoidances
           .slice(0, 3)
           .map(normalizeRecommendation)
-      : FALLBACK_AVOIDANCES;
+      : [];
 
   const energyScore =
   typeof analysis?.energyScore === "number"
     ? analysis.energyScore
-    : 40;
+    : 0;
 
 const energyLevel =
-analysis?.energyLevel || "NORMAL";
+analysis?.energyLevel || "VERY_LOW";
 
 const showTodayFirst =
 energyScore >= 60 &&
 todos.length > avoidances.length;
 
 const headline =
-analysis?.headline ||
-getEnergyText(energyLevel);
+  analysis?.routeComment ||
+  analysis?.headline ||
+  getEnergyText(energyLevel);
 
   const summary =
+    analysis?.routeJudgmentComment ||
     analysis?.summary ||
-    "수면시간이 평소보다 짧고 피로도가 높아 회복과 안정에 집중하는 것이 좋아요.";
+    "";
 
 const routeComment =
-  analysis?.routeComment ||
-  "오늘의 상태와 가능한 시간을 반영해 나에게 맞는 뷰티 루트를 추천해 드려요.";
+  analysis?.routeComment || "";
 
   return (
   <main className="route-screen">
@@ -386,17 +328,40 @@ const routeComment =
             <div className="route-loading">
               오늘의 컨디션을 분석하고 있습니다.
             </div>
+          ) : errorMessage ? (
+            <p className="route-error-message" role="alert">
+              {errorMessage}
+            </p>
+          ) : !analysis ? (
+            <div className="route-before-diagnosis">
+              <div className="route-condition">
+                <img
+                  className="route-condition-character"
+                  src={energyBefore}
+                  alt="진단 전 캐릭터"
+                />
+
+                <div className="route-condition-copy">
+                  <h2>오늘의 진단이 필요해요</h2>
+                  <p>오늘의 루트를 아직 만들지 않았어요.</p>
+                </div>
+              </div>
+
+              <p className="route-before-comment">
+                짧은 진단으로 오늘 필요한 관리와<br />
+                미뤄도 되는 것을 알려드릴게요.
+              </p>
+
+              <button
+                className="route-diagnosis-button"
+                type="button"
+                onClick={() => navigate("/daily-check")}
+              >
+                오늘의 진단 시작하기
+              </button>
+            </div>
           ) : (
             <>
-              {errorMessage && (
-                <p
-                  className="route-error-message"
-                  role="alert"
-                >
-                  {errorMessage}
-                </p>
-              )}
-
               <div className="route-condition">
                 <img
                   className="route-condition-character"
@@ -473,7 +438,7 @@ const routeComment =
           )}
         </section>
 
-        <section className="beauty-route-banner">
+        {analysis && <section className="beauty-route-banner">
           <div className="beauty-route-copy">
             <h2>BEAUTY ROUTE</h2>
             <h3>오늘은, 해볼까요?</h3>
@@ -495,7 +460,7 @@ const routeComment =
             src={beautyRouteImage}
             alt="세럼과 크림으로 구성된 뷰티 루트"
           />
-        </section>
+        </section>}
       </section>
 
       <BottomNavigation navigate={navigate} />

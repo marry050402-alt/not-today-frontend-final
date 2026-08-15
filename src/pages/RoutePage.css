@@ -96,6 +96,33 @@
   text-align: center;
 }
 
+.route-before-diagnosis {
+  padding-top: 6px;
+}
+
+.route-before-comment {
+  margin: 18px 0;
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: #e3f7f0;
+  color: #28715e;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.route-diagnosis-button {
+  width: 100%;
+  height: 45px;
+  border: 0;
+  border-radius: 14px;
+  background: #316c58;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .route-error-message {
   margin: 0 0 15px;
   color: #c95048;

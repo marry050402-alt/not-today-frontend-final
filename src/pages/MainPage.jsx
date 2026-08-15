@@ -7,7 +7,9 @@ import energyLevel2 from "../assets/characters/energy-40.png";
 import energyLevel3 from "../assets/characters/energy-60.png";
 import energyLevel4 from "../assets/characters/energy-80.png";
 import energyLevel5 from "../assets/characters/energy-100.png";
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://localhost:8080";
 const NAV_ITEMS = [
   {
     label: "홈",
@@ -251,6 +253,7 @@ function MainPage() {
           `${API_BASE_URL}/api/v1/home/summary`,
           {
             method: "GET",
+            cache: "no-store",
             headers: {
               Authorization: `Bearer ${accessToken}`,
             },
@@ -285,7 +288,7 @@ function MainPage() {
           // 이번 주 주간 질문이 필요하면
           // 주간 질문 화면으로 먼저 이동합니다.
           if (data.weeklyDiagnosisReady === true) {
-            navigate("/question", {
+            navigate("/question?scope=weekly&next=main", {
               replace: true,
             });
 
@@ -300,6 +303,29 @@ function MainPage() {
             localStorage.removeItem(
               "dailyDiagnosisResult"
             );
+          } else {
+            const restoredAnalysis =
+              data.analysis ||
+              (data.energyScore != null
+                ? {
+                    energyScore: data.energyScore,
+                    energyLevel: data.energyLevel,
+                    headline: data.headline,
+                    summary: data.summary,
+                    todos: data.todos || [],
+                    avoidances: data.avoidances || [],
+                    generatedBy: data.generatedBy,
+                  }
+                : null);
+
+            setDiagnosisResult(restoredAnalysis);
+
+            if (restoredAnalysis) {
+              localStorage.setItem(
+                "dailyDiagnosisResult",
+                JSON.stringify(restoredAnalysis)
+              );
+            }
           }
         }
       } catch (error) {

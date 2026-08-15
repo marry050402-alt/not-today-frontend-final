@@ -1,4 +1,13 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getHomeSummary } from "../api/diagnosis.js";
+import energyLevel1 from "../assets/characters/energy-20.png";
+import energyLevel2 from "../assets/characters/energy-40.png";
+import energyLevel3 from "../assets/characters/energy-60.png";
+import energyLevel4 from "../assets/characters/energy-80.png";
+import energyLevel5 from "../assets/characters/energy-100.png";
+import clipboardCheck from "../assets/diagnosis/clipboard-check.svg";
+import clipboardPenLine from "../assets/diagnosis/clipboard-pen-line.svg";
 import "./DiagnosisPage.css";
 
 
@@ -109,6 +118,14 @@ function getRemainingDays(dateValue) {
   );
 }
 
+function getEnergyCharacter(score) {
+  if (score <= 20) return energyLevel1;
+  if (score <= 40) return energyLevel2;
+  if (score <= 60) return energyLevel3;
+  if (score <= 80) return energyLevel4;
+  return energyLevel5;
+}
+
 export function BottomNavigation({ navigate }) {
   return (
     <nav
@@ -146,6 +163,33 @@ export function BottomNavigation({ navigate }) {
 
 export default function DiagnosisPage() {
   const navigate = useNavigate();
+  const [summary, setSummary] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    getHomeSummary()
+      .then((data) => {
+        if (active) setSummary(data);
+      })
+      .catch((error) => {
+        if (!active) return;
+
+        if (error.message?.includes("로그인")) {
+          navigate("/login", { replace: true });
+          return;
+        }
+
+        setErrorMessage(
+          error.message || "진단 상태를 불러오지 못했습니다."
+        );
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
 
   const lastDiagnosisDate = localStorage.getItem(
     "lastBasicDiagnosisDate"
@@ -155,20 +199,29 @@ export default function DiagnosisPage() {
     lastDiagnosisDate
   );
 
-return (
+  const analysis = summary?.analysis ||
+    (summary?.energyScore != null
+      ? {
+          energyScore: summary.energyScore,
+          headline: summary.headline,
+        }
+      : null);
+  const completedToday =
+    summary?.dailyDiagnosisReady === false && Boolean(analysis);
+  const energyScore = Number(analysis?.energyScore ?? 0);
+
+  return (
   <main className="diagnosis-screen">
     <div className="diagnosis-page">
       <section className="diagnosis-content">
-        <p className="diagnosis-brand">
-          Not Today
-        </p>
+        <p className="diagnosis-brand">Not Today</p>
 
         <h1>진단</h1>
 
         <p className="diagnosis-intro">
           나의 상태를 분석하고
           <br />
-          필요한 관리를 추천받아보세요.
+          필요한 관리만 추천받아보세요.
         </p>
 
         <section className="diagnosis-section daily-section">
@@ -176,18 +229,50 @@ return (
 
           <article className="diagnosis-card daily-card">
             <div className="diagnosis-card-main">
-              <span className="diagnosis-icon-circle">
-                <DailyDiagnosisIcon />
+              <span
+                className={`diagnosis-icon-circle ${
+                  completedToday ? "completed" : ""
+                }`}
+              >
+                {completedToday ? (
+                  <img
+                    src={getEnergyCharacter(energyScore)}
+                    alt={`오늘의 에너지 ${energyScore}% 캐릭터`}
+                  />
+                ) : (
+                  <img
+                    className="diagnosis-card-icon"
+                    src={clipboardPenLine}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                )}
               </span>
 
               <div className="diagnosis-card-copy">
-                <h3>오늘의 에너지 진단</h3>
+                <h3>
+                  {completedToday
+                    ? "오늘의 에너지 진단 완료!"
+                    : "오늘의 에너지 진단"}
+                </h3>
 
-                <p>
-                  오늘의 컨디션을 간단히 확인하고
-                  <br />
-                  나에게 꼭 맞는 추천을 받아보세요.
-                </p>
+                {completedToday ? (
+                  <>
+                    <strong className="diagnosis-energy-score">
+                      에너지 {energyScore}%
+                    </strong>
+
+                    <p>
+                      나에게 꼭 맞는 추천을 확인 해보세요.
+                    </p>
+                  </>
+                ) : (
+                  <p>
+                    오늘의 컨디션을 간단히 확인하고
+                    <br />
+                    나에게 꼭 맞는 추천을 받아보세요
+                  </p>
+                )}
               </div>
             </div>
 
@@ -207,59 +292,78 @@ return (
             </div>
 
             <button
-                className="daily-start-button"
+              className="daily-start-button"
+              type="button"
+              onClick={() =>
+                navigate(completedToday ? "/route" : "/daily-check")
+              }
+            >
+              {completedToday
+                ? "오늘의 진단 결과보기"
+                : "오늘의 진단 시작하기"}
+            </button>
+
+            {completedToday && (
+              <button
+                className="daily-retry-button"
                 type="button"
                 onClick={() => navigate("/daily-check")}
-                >
-  오늘의 진단 시작하기
-</button>
+              >
+                다시 진단하기
+                <span aria-hidden="true">↻</span>
+              </button>
+            )}
           </article>
         </section>
 
+        {errorMessage && (
+          <p className="diagnosis-error" role="alert">
+            {errorMessage}
+          </p>
+        )}
+
         <section className="diagnosis-section basic-section">
-          <h2>기본 진단</h2>
+          <h2>주간 진단</h2>
 
           <p className="basic-section-description">
-            생활습관과 피부 상태 등 7개 항목을
-            분석해요.
+            생활습관과 피부상태 등 7개 항목을 분석해요
           </p>
 
           <article className="diagnosis-card basic-card">
             <div className="diagnosis-card-main">
               <span className="diagnosis-icon-circle">
-                <BasicDiagnosisIcon />
+                <img
+                  className="diagnosis-card-icon diagnosis-weekly-icon"
+                  src={clipboardCheck}
+                  alt=""
+                  aria-hidden="true"
+                />
               </span>
 
               <div className="basic-diagnosis-info">
-                <span>최근 진단</span>
+                <span>최근진단</span>
 
                 <span>
-                  {formatDiagnosisDate(
-                    lastDiagnosisDate
-                  )}
+                  {formatDiagnosisDate(lastDiagnosisDate)}
                 </span>
 
                 <span>다음 권장 진단까지</span>
 
-                <strong>
-                  D-{remainingDays}일
-                </strong>
+                <strong>D-{remainingDays}일</strong>
               </div>
             </div>
 
             <div className="basic-card-action">
               <p>
-                생활 패턴이 달라졌다면
+                생활패턴이 달라졌다면
                 <br />
-                기본 진단을 다시 받아보세요.
+                기본진단을 다시 받아보세요
               </p>
 
               <button
                 type="button"
                 onClick={() =>
-                  navigate(
-                    "/questions?scope=weekly&next=daily"
-                  )
+                  navigate("/questions?scope=weekly&next=daily")
                 }
               >
                 다시 진단하기
@@ -273,5 +377,5 @@ return (
       <BottomNavigation navigate={navigate} />
     </div>
   </main>
-  );
+);
 }
