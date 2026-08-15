@@ -135,6 +135,21 @@ button {
   line-height: 1;
 }
 
+.weekly-question-badge {
+  display: inline-flex;
+  margin-left: 7px;
+  padding: 4px 7px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #e3f3dc;
+  color: #316b58;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 /* 선택지 */
 
 .question-options {

@@ -33,6 +33,7 @@ export async function saveQuestionAnswer(answer) {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${accessToken}`,
+      "ngrok-skip-browser-warning": "1",
     },
     body: JSON.stringify(requestBody),
   });
@@ -99,6 +100,7 @@ export async function getQuestionAnswers(scope = "daily") {
       cache: "no-store",
       headers: {
         Authorization: `Bearer ${accessToken}`,
+        "ngrok-skip-browser-warning": "1",
       },
     }
   );
@@ -128,6 +130,7 @@ async function requestAuthenticated(path, options = {}) {
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
       Authorization: `Bearer ${accessToken}`,
+      "ngrok-skip-browser-warning": "1",
     },
   });
 

@@ -33,9 +33,9 @@ function CompletePage() {
         <p>
           입력하신 정보를 바탕으로
           <br />
-          나에게 딱 맞는 today와
+          나에게 딱 맞는 Today와
           <br />
-          nottoday를 추천해드릴게요.
+          Not Today를 추천해드릴게요.
         </p>
       </section>
 

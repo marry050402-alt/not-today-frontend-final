@@ -342,7 +342,7 @@ async function selectDifficulty(value) {
   );
 }
 
-  async function analyze() {
+async function analyze() {
   if (savingCode || analyzing) return;
 
   const requiredQuestionCodes = [
@@ -354,31 +354,80 @@ async function selectDifficulty(value) {
     "HARDEST_MOMENT",
   ];
 
-  const hasMissingAnswer = requiredQuestionCodes.some(
-    (questionCode) => !Object.hasOwn(savedResults, questionCode)
-  );
-
-  if (hasMissingAnswer) {
-    setError(
-      "모든 문항에 답하거나 건너뛴 후 분석을 진행해 주세요."
-    );
-    return;
-  }
-
-  const hasAnsweredQuestion = requiredQuestionCodes.some(
-    (questionCode) => savedResults[questionCode]?.skipped === false
-  );
-
-  if (!hasAnsweredQuestion) {
-    localStorage.removeItem("dailyDiagnosisResult");
-    navigate("/main", { replace: true });
-    return;
-  }
-
-  setAnalyzing(true);
   setError("");
 
   try {
+    let currentSavedResults = {
+      ...savedResults,
+    };
+
+    /*
+     * 수면 시간은 화면에 기본값이 표시되므로,
+     * 사용자가 슬라이더를 움직이지 않았더라도
+     * 분석 전에 현재 값을 저장해 드립니다.
+     */
+    if (
+      !Object.hasOwn(
+        currentSavedResults,
+        "LAST_NIGHT_SLEEP"
+      )
+    ) {
+      setSavingCode("LAST_NIGHT_SLEEP");
+
+      const savedSleepResult =
+        await saveQuestionAnswer({
+          questionCode: "LAST_NIGHT_SLEEP",
+          answerValue: String(sleep),
+          answerValues: null,
+          skipped: false,
+        });
+
+      currentSavedResults = {
+        ...currentSavedResults,
+        LAST_NIGHT_SLEEP: savedSleepResult,
+      };
+
+      setSavedResults(currentSavedResults);
+      setSavingCode("");
+    }
+
+    const hasMissingAnswer =
+      requiredQuestionCodes.some(
+        (questionCode) =>
+          !Object.hasOwn(
+            currentSavedResults,
+            questionCode
+          )
+      );
+
+    if (hasMissingAnswer) {
+      setError(
+        "모든 문항에 답하거나 건너뛴 후 분석을 진행해 주세요."
+      );
+      return;
+    }
+
+    const hasAnsweredQuestion =
+      requiredQuestionCodes.some(
+        (questionCode) =>
+          currentSavedResults[questionCode]
+            ?.skipped === false
+      );
+
+    if (!hasAnsweredQuestion) {
+      localStorage.removeItem(
+        "dailyDiagnosisResult"
+      );
+
+      navigate("/main", {
+        replace: true,
+      });
+
+      return;
+    }
+
+    setAnalyzing(true);
+
     const result = await analyzeDiagnosis();
 
     localStorage.setItem(
@@ -396,6 +445,8 @@ async function selectDifficulty(value) {
     });
   } catch (requestError) {
     setAnalyzing(false);
+    setSavingCode("");
+
     setError(
       requestError.message ||
         "오늘의 진단을 분석하지 못했습니다. 다시 시도해 주세요."

@@ -409,6 +409,10 @@ function QuestionPage() {
 
                 <strong>{question.title}</strong>
 
+                <span className="weekly-question-badge">
+                  주간 질문
+                </span>
+
                 {question.note && (
                   <small>{question.note}</small>
                 )}

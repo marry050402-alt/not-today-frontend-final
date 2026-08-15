@@ -545,6 +545,7 @@ function ReportPage() {
             cache: "no-store",
             headers: {
               Authorization: `Bearer ${accessToken}`,
+              "ngrok-skip-browser-warning": "1",
             },
             signal: controller.signal,
           }

@@ -241,17 +241,19 @@ button {
 
 .basic-card {
   min-height: 160px;
-  padding: 18px 14px 13px;
+  padding: 18px 18px 13px 14px;
 }
 
 .basic-card .diagnosis-card-main {
-  gap: 13px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 .basic-card .diagnosis-icon-circle {
   width: 66px;
   height: 66px;
-  flex-basis: 66px;
+  flex: 0 0 66px;
 }
 
 .basic-diagnosis-info {
@@ -259,13 +261,19 @@ button {
   min-width: 0;
   flex: 1;
   grid-template-columns: 1fr auto;
-  gap: 6px 12px;
+  column-gap: 18px;
+  row-gap: 7px;
   align-items: center;
   color: #585858;
   font-size: 12px;
 }
 
+.basic-diagnosis-info span:nth-child(2) {
+  text-align: right;
+}
+
 .basic-diagnosis-info strong {
+  justify-self: end;
   color: #316c58;
   font-size: 14px;
   font-weight: 700;
