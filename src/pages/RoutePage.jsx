@@ -7,7 +7,7 @@ import energyLevel3 from "../assets/route/energy-level-3.png";
 import energyLevel4 from "../assets/route/energy-level-4.png";
 import energyLevel5 from "../assets/route/energy-level-5.png";
 import beautyRouteImage from "../assets/route/beauty-route.png";
-import energyBefore from "../assets/characters/energy-before.png";
+import routeBefore from "../assets/route/route-before.png";
 import { getTodayAnalysis } from "../api/diagnosis.js";
 
 import "./RoutePage.css";
@@ -337,7 +337,7 @@ const routeComment =
               <div className="route-condition">
                 <img
                   className="route-condition-character"
-                  src={energyBefore}
+                  src={routeBefore}
                   alt="진단 전 캐릭터"
                 />
 
