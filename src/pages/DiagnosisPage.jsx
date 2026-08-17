@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getHomeSummary } from "../api/diagnosis.js";
-import energyLevel1 from "../assets/characters/energy-20.png";
-import energyLevel2 from "../assets/characters/energy-40.png";
-import energyLevel3 from "../assets/characters/energy-60.png";
-import energyLevel4 from "../assets/characters/energy-80.png";
-import energyLevel5 from "../assets/characters/energy-100.png";
+import energyLevel1 from "../assets/route/energy-level-1.png";
+import energyLevel2 from "../assets/route/energy-level-2.png";
+import energyLevel3 from "../assets/route/energy-level-3.png";
+import energyLevel4 from "../assets/route/energy-level-4.png";
+import energyLevel5 from "../assets/route/energy-level-5.png";
 import clipboardCheck from "../assets/diagnosis/clipboard-check.svg";
 import clipboardPenLine from "../assets/diagnosis/clipboard-pen-line.svg";
 import "./DiagnosisPage.css";
@@ -119,10 +119,22 @@ function getRemainingDays(dateValue) {
 }
 
 function getEnergyCharacter(score) {
-  if (score <= 20) return energyLevel1;
-  if (score <= 40) return energyLevel2;
-  if (score <= 60) return energyLevel3;
-  if (score <= 80) return energyLevel4;
+  if (score <= 20) {
+    return energyLevel1;
+  }
+
+  if (score <= 40) {
+    return energyLevel2;
+  }
+
+  if (score <= 60) {
+    return energyLevel3;
+  }
+
+  if (score <= 80) {
+    return energyLevel4;
+  }
+
   return energyLevel5;
 }
 
