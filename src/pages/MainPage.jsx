@@ -2,6 +2,7 @@ import {useEffect,useState,} from "react";
 import { useNavigate } from "react-router-dom";
 import "./MainPage.css";
 
+import energyBefore from "../assets/characters/energy-before.png";
 import energyLevel1 from "../assets/characters/energy-20.png";
 import energyLevel2 from "../assets/characters/energy-40.png";
 import energyLevel3 from "../assets/characters/energy-60.png";
@@ -459,7 +460,7 @@ function MainPage() {
 
         <img
           className="main-energy-character"
-          src={energyLevel3}
+          src={energyBefore}
           alt="오늘의 에너지 진단 전 캐릭터"
         />
       </div>

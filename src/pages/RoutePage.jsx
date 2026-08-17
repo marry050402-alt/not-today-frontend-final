@@ -59,24 +59,22 @@ const NAV_ITEMS = [
   },
 ];
 
-function getEnergyImage(energyLevel, energyScore) {
-  if (ENERGY_IMAGES[energyLevel]) {
-    return ENERGY_IMAGES[energyLevel];
-  }
+function getEnergyImage(energyScore) {
+  const score = Number(energyScore ?? 0);
 
-  if (energyScore < 20) {
+  if (score <= 20) {
     return energyLevel1;
   }
 
-  if (energyScore < 40) {
+  if (score <= 40) {
     return energyLevel2;
   }
 
-  if (energyScore < 60) {
+  if (score <= 60) {
     return energyLevel3;
   }
 
-  if (energyScore < 80) {
+  if (score <= 80) {
     return energyLevel4;
   }
 
@@ -365,10 +363,7 @@ const routeComment =
               <div className="route-condition">
                 <img
                   className="route-condition-character"
-                  src={getEnergyImage(
-                    energyLevel,
-                    energyScore
-                  )}
+                  src={getEnergyImage(energyScore)}
                   alt={`${headline} 상태 캐릭터`}
                 />
 
