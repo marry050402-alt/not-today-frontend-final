@@ -2,6 +2,9 @@ import {useEffect,useState,} from "react";
 import { useNavigate } from "react-router-dom";
 import "./MainPage.css";
 
+import homeBackgroundCircle from "../assets/home/home-background-circle.svg";
+import homeBackgroundHeart from "../assets/home/home-background-heart.svg";
+import homeBackgroundPulse from "../assets/home/home-background-pulse.svg";
 import energyBefore from "../assets/characters/energy-before.png";
 import energyLevel1 from "../assets/characters/energy-20.png";
 import energyLevel2 from "../assets/characters/energy-40.png";
@@ -424,13 +427,36 @@ function MainPage() {
   const isHomeLoading =
     homeSummary === null && !homeError;
 
-  return (
-    <main className="main-screen">
-      <div className="main-page">
-        <div className="main-page-content">
-          <header className="main-brand">
-            <h1>Not Today</h1>
-          </header>
+return (
+  <main className="main-screen">
+    <div className="main-page">
+      <div className="main-page-content">
+        <div
+          className="main-background-decorations"
+          aria-hidden="true"
+        >
+          <img
+            className="main-background-circle"
+            src={homeBackgroundCircle}
+            alt=""
+          />
+
+          <img
+            className="main-background-heart"
+            src={homeBackgroundHeart}
+            alt=""
+          />
+
+          <img
+            className="main-background-pulse"
+            src={homeBackgroundPulse}
+            alt=""
+          />
+        </div>
+
+        <header className="main-brand">
+          <h1>Not Today</h1>
+        </header>
 
           {isHomeLoading ? (
   <section className="main-diagnosis-required">

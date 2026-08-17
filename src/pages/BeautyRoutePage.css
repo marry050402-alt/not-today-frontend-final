@@ -309,17 +309,23 @@
   object-fit: contain;
 }
 
-/* 방문 예정일 입력창입니다. */
-
+/* 방문 예정일 입력 영역입니다. */
 .beauty-date-wrapper {
   position: relative;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
+/* 모바일 Safari에서도 날짜 입력창이 카드 너비를 넘지 않도록 설정합니다. */
 .beauty-date-field {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 48px;
   padding: 0 44px 0 14px;
+  overflow: hidden;
   border: 1px solid #c3d3cd;
   border-radius: 12px;
   outline: none;
@@ -327,6 +333,8 @@
   color: #56605b;
   font-family: inherit;
   font-size: 13px;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .beauty-date-field:focus {

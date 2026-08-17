@@ -381,11 +381,26 @@ button {
   cursor: pointer;
 }
 
-.diagnosis-nav-item img {
+/* 비활성 하단 메뉴 아이콘과 글자 색상을 동일하게 표시합니다. */
+.diagnosis-nav-item:not(.active){
+  color: #c3d5cf;
+  font-weight: 400;
+}
+
+.diagnosis-nav-item:not(.active) img{
   width: 27px;
   height: 27px;
   object-fit: contain;
-  opacity: 0.42;
+  opacity: 0.35;
+  filter:
+    brightness(0)
+    saturate(100%)
+    invert(88%)
+    sepia(8%)
+    saturate(180%)
+    hue-rotate(105deg)
+    brightness(97%)
+    contrast(88%);
 }
 
 .diagnosis-nav-item.active {

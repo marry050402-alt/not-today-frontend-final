@@ -8,6 +8,9 @@ import energyLevel4 from "../assets/route/energy-level-4.png";
 import energyLevel5 from "../assets/route/energy-level-5.png";
 import beautyRouteImage from "../assets/route/beauty-route.png";
 import routeBefore from "../assets/route/route-before.png";
+import todayIcon from "../assets/route/circle-check.svg";
+import notTodayIcon from "../assets/route/cancel-circle.svg";
+import aiBookIcon from "../assets/route/ai-book.png";
 import { getTodayAnalysis } from "../api/diagnosis.js";
 
 import "./RoutePage.css";
@@ -20,16 +23,6 @@ const ENERGY_IMAGES = {
   VERY_HIGH: energyLevel5,
 };
 
-function AiIcon() {
-  return (
-    <span
-      className="route-ai-icon"
-      aria-hidden="true"
-    >
-      AI
-    </span>
-  );
-}
 
 const NAV_ITEMS = [
   {
@@ -124,9 +117,16 @@ function RecommendationList({
   return (
     <section className={`route-list-card ${type}`}>
       <header className="route-list-header">
-        <span className="route-list-symbol">
-          {type === "avoid" ? "×" : "✓"}
-        </span>
+        <img
+          className="route-list-symbol"
+          src={
+            type === "avoid"
+              ? "/icons/cancel-circle.svg"
+              : "/icons/circle-check.svg"
+          }
+          alt=""
+          aria-hidden="true"
+        />
 
         <div>
           <h4>{title}</h4>
@@ -422,10 +422,15 @@ const routeComment =
               </section>
 
               <section className="route-ai-reason">
-                <h3>
-                  <AiIcon />
-                  AI가 이렇게 판단했어요
-                </h3>
+              <h3>
+                <img
+                  className="route-ai-reason-icon"
+                  src={aiBookIcon}
+                  alt=""
+                  aria-hidden="true"
+                />
+                AI가 이렇게 판단했어요
+              </h3>
 
                 <p>{summary}</p>
               </section>

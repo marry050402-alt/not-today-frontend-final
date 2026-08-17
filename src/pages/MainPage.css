@@ -64,29 +64,43 @@ button {
   display: none;
 }
 
-/* 배경 장식 */
-.main-page-content::before {
+/* 홈 화면의 배경 장식 이미지입니다. */
+.main-background-decorations {
   position: absolute;
   z-index: -1;
-  top: 45px;
-  right: -82px;
-  width: 230px;
-  height: 230px;
-  border-radius: 50%;
-  background: rgba(207, 255, 194, 0.6);
-  content: "";
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.main-page-content::after {
+.main-background-decorations img {
   position: absolute;
-  z-index: -1;
-  top: 295px;
-  left: -105px;
-  width: 220px;
-  height: 260px;
-  border-radius: 50%;
-  background: rgba(190, 255, 242, 0.62);
-  content: "";
+  display: block;
+  object-fit: contain;
+}
+
+/* 오른쪽 상단 원형 배경입니다. */
+.main-background-circle {
+  top: 45px;
+  right: -72px;
+  width: 230px;
+  height: 230px;
+}
+
+/* 왼쪽 중간 하트 배경입니다. */
+.main-background-heart {
+  top: 285px;
+  left: -92px;
+  width: 210px;
+  height: 240px;
+}
+
+/* 오른쪽 하단 맥박 배경입니다. */
+.main-background-pulse {
+  top: 650px;
+  right: -48px;
+  width: 225px;
+  height: 225px;
 }
 
 /* 상단 브랜드 */
@@ -161,13 +175,14 @@ button {
   letter-spacing: -1px;
 }
 
+/* 홈 화면의 에너지 캐릭터를 피그마 크기에 맞게 표시합니다. */
 .main-energy-character {
   position: absolute;
   z-index: 1;
-  top: -15px;
-  right: -6px;
-  width: 170px;
-  height: 170px;
+  top: -32px;
+  right: -18px;
+  width: 215px;
+  height: 215px;
   object-fit: contain;
   animation: main-character-float 2.2s ease-in-out infinite;
 }
@@ -183,16 +198,17 @@ button {
   }
 }
 
-/* AI 메시지 말풍선 */
+/* 홈 화면 말풍선을 캐릭터 아래쪽에 가깝게 배치합니다. */
 .main-ai-message {
   position: relative;
   z-index: 3;
   display: flex;
   min-height: 76px;
-  margin-top: 9px;
+  margin-top: -40px;
   padding: 18px 38px;
   align-items: center;
   justify-content: center;
+  overflow: visible;
   border: 1px solid #d1ded8;
   border-radius: 17px;
   background: #ffffff;
@@ -200,17 +216,19 @@ button {
   text-align: center;
 }
 
+/* 말풍선 꼬리를 피그마와 유사한 곡선 형태로 표시합니다. */
 .main-ai-message::before {
   position: absolute;
-  top: -11px;
-  right: 76px;
-  width: 20px;
-  height: 20px;
-  border-top: 1px solid #d1ded8;
-  border-left: 1px solid #d1ded8;
-  background: #ffffff;
+  z-index: 1;
+  top: -28px;
+  right: 130px;
+  width: 52px;
+  height: 29px;
+  background:
+    url("data:image/svg+xml,%3Csvg width='52' height='29' viewBox='0 0 52 29' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 29C8 16 19 7 35 2C42 0 46 1 46 6C45 13 44 21 46 29H52V30H0V29Z' fill='white'/%3E%3Cpath d='M0 29C8 16 19 7 35 2C42 0 46 1 46 6C45 13 44 21 46 29' stroke='%23D1DED8' stroke-width='1' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")
+    no-repeat center / 100% 100%;
   content: "";
-  transform: rotate(45deg);
+  pointer-events: none;
 }
 
 .main-ai-message p {
@@ -411,11 +429,25 @@ button {
   cursor: pointer;
 }
 
-.main-nav-item img {
+.main-nav-item:not(.active){
+  color: #c3d5cf;
+  font-weight: 400;
+}
+
+.main-nav-item:not(.active) img{
   width: 27px;
   height: 27px;
   object-fit: contain;
-  opacity: 0.42;
+  opacity: 0.35;
+  filter:
+    brightness(0)
+    saturate(100%)
+    invert(88%)
+    sepia(8%)
+    saturate(180%)
+    hue-rotate(105deg)
+    brightness(97%)
+    contrast(88%);
 }
 
 .main-nav-item.active {
@@ -477,16 +509,18 @@ button {
   cursor: pointer;
 }
 
-@media (max-width: 360px) {
+  @media (max-width: 360px) {
   .main-page-content {
     padding-right: 17px;
     padding-left: 17px;
   }
 
+  /* 작은 모바일 화면에서도 캐릭터가 충분히 크게 보이도록 표시합니다. */
   .main-energy-character {
-    right: -14px;
-    width: 150px;
-    height: 150px;
+    top: -27px;
+    right: -20px;
+    width: 195px;
+    height: 195px;
   }
 
   .main-energy-score p {

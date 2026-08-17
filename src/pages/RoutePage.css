@@ -323,6 +323,14 @@
   font-weight: 800;
 }
 
+/* AI 판단 영역의 아이콘을 표시합니다. */
+.route-ai-reason-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  object-fit: contain;
+}
+
 .route-ai-icon {
   display: grid;
   width: 22px;
@@ -451,11 +459,26 @@
   cursor: pointer;
 }
 
-.route-nav-item img {
+/* 비활성 하단 메뉴 아이콘의 색상을 동일하게 표시합니다. */
+.route-nav-item:not(.active) img {
   width: 27px;
   height: 27px;
   object-fit: contain;
-  opacity: 0.42;
+  opacity: 0.35;
+  filter:
+    brightness(0)
+    saturate(100%)
+    invert(88%)
+    sepia(8%)
+    saturate(180%)
+    hue-rotate(105deg)
+    brightness(97%)
+    contrast(88%);
+}
+/* 비활성 하단 메뉴 글자 색상을 동일하게 표시합니다. */
+.route-nav-item:not(.active) {
+  color: #c3d5cf;
+  font-weight: 400;
 }
 
 .route-nav-item.active {

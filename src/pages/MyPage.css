@@ -293,12 +293,25 @@
   cursor: pointer;
 }
 
-.my-nav-item img {
+.my-nav-item:not(.active){
+  color: #c3d5cf;
+  font-weight: 400;
+}
+
+.my-nav-item:not(.active) img{
   width: 27px;
   height: 27px;
   object-fit: contain;
-  opacity: 0.42;
-  filter: none;
+  opacity: 0.35;
+  filter:
+    brightness(0)
+    saturate(100%)
+    invert(88%)
+    sepia(8%)
+    saturate(180%)
+    hue-rotate(105deg)
+    brightness(97%)
+    contrast(88%);
 }
 
 .my-nav-item.active {
