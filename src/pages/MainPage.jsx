@@ -161,7 +161,7 @@ function RecommendationSection({
           </ul>
         ) : (
           <p className="recommend-empty">
-            추천 항목이 없습니다.
+            오늘의 진단으로 맞춤 추천을 받아보세요
           </p>
         )}
       </div>
@@ -436,22 +436,83 @@ function MainPage() {
     <p>홈 정보를 불러오고 있습니다.</p>
   </section>
 ) : needsDailyDiagnosis ? (
-  <section className="main-diagnosis-required">
-    <h2>오늘의 진단이 필요합니다.</h2>
+  <>
+    <section className="main-energy-section main-energy-before">
+      <div className="main-energy-heading">
+        <img
+          src="/icons/battery-eco-charging.svg"
+          alt=""
+          aria-hidden="true"
+        />
 
-    <p>
-      오늘의 상태를 알려주시면
-      <br />
-      필요한 관리만 추천해 드립니다.
-    </p>
+        <span>오늘의 에너지</span>
+      </div>
+
+      <div className="main-energy-result">
+        <div className="main-energy-score">
+          <p>
+            오늘의 에너지를
+            <br />
+            측정 해볼까요?
+          </p>
+        </div>
+
+        <img
+          className="main-energy-character"
+          src={energyLevel3}
+          alt="오늘의 에너지 진단 전 캐릭터"
+        />
+      </div>
+    </section>
+
+    <section className="main-ai-message">
+      <span
+        className="main-quote main-quote-left"
+        aria-hidden="true"
+      >
+        “
+      </span>
+
+      <p>
+        간단한 질문으로
+        <br />
+        당신의 컨디션을 분석해드려요!
+      </p>
+
+      <span
+        className="main-quote main-quote-right"
+        aria-hidden="true"
+      >
+        ”
+      </span>
+    </section>
+
+    <section className="main-recommend-card">
+      <div className="main-recommend-sections">
+        <RecommendationSection
+          type="today"
+          title="Today"
+          description="오늘 필요한 것"
+          items={[]}
+        />
+
+        <RecommendationSection
+          type="not-today"
+          title="Not Today"
+          description="오늘은 미루셔도 되는 것"
+          items={[]}
+        />
+      </div>
+    </section>
 
     <button
+      className="main-diagnosis-start-button"
       type="button"
       onClick={() => navigate("/daily-check")}
     >
       오늘의 진단 시작하기
     </button>
-  </section>
+  </>
 ) : diagnosisResult ? (
   <>
     <section className="main-energy-section">
