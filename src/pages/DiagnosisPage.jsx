@@ -8,6 +8,7 @@ import energyLevel4 from "../assets/route/energy-level-4.png";
 import energyLevel5 from "../assets/route/energy-level-5.png";
 import clipboardCheck from "../assets/diagnosis/clipboard-check.svg";
 import clipboardPenLine from "../assets/diagnosis/clipboard-pen-line.svg";
+import refreshIcon from "../assets/diagnosis/refresh-01.png";
 import "./DiagnosisPage.css";
 
 
@@ -316,14 +317,20 @@ export default function DiagnosisPage() {
             </button>
 
             {completedToday && (
-              <button
-                className="daily-retry-button"
-                type="button"
-                onClick={() => navigate("/daily-check")}
-              >
-                다시 진단하기
-                <span aria-hidden="true">↻</span>
-              </button>
+            <button
+              className="daily-retry-button"
+              type="button"
+              onClick={() => navigate("/daily-check")}
+            >
+              다시 진단하기
+
+              <img
+                className="daily-retry-icon"
+                src={refreshIcon}
+                alt=""
+                aria-hidden="true"
+              />
+            </button>
             )}
           </article>
         </section>

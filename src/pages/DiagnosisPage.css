@@ -113,9 +113,9 @@ button {
 
 /* 오늘의 진단 */
 .daily-card {
-  min-height: 205px;
+  min-height: 235px;
   margin-top: 8px;
-  padding: 19px 14px 13px;
+  padding: 24px 20px 14px;
 }
 
 .diagnosis-card-main {
@@ -146,13 +146,47 @@ button {
 }
 
 .diagnosis-icon-circle.completed {
-  background: #e4f7ef;
+  background: transparent;
 }
 
-.diagnosis-icon-circle.completed img {
-  width: 58px;
-  height: 58px;
+/* 진단 완료 상태에서는 캐릭터 뒤의 원형 배경과 고정 크기를 제거합니다. */
+.daily-card .diagnosis-icon-circle.completed {
+  display: block;
+  width: 67px;
+  height: 67px;
+  flex: 0 0 67px;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 진단 완료 캐릭터만 표시합니다. */
+.daily-card .diagnosis-icon-circle.completed img {
+  display: block;
+  width: 67px;
+  height: 67px;
   object-fit: contain;
+}
+
+/* 오늘의 진단 완료 상단 영역의 간격을 넓힙니다. */
+.daily-card .diagnosis-card-main {
+  gap: 22px;
+}
+
+/* 오늘의 진단 완료 제목을 크게 표시합니다. */
+.daily-card .diagnosis-card-copy h3 {
+  font-size: 20px;
+}
+
+/* 오늘의 진단 완료 에너지 수치입니다. */
+.daily-card .diagnosis-energy-score {
+  margin-top: 3px;
+  font-size: 16px;
+}
+
+/* 오늘의 진단 완료 안내 문구입니다. */
+.daily-card .diagnosis-card-copy p {
+  margin-top: 8px;
+  font-size: 14px;
 }
 
 .diagnosis-error {
